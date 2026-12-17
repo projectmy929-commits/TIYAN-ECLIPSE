@@ -1,150 +1,68 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#080b1b">
-<meta name="description" content="TIYAN ECLIPSE — a mobile-friendly space runner game.">
-<title>TIYAN ECLIPSE — Space Run</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#080b1b"><meta name="description" content="TIYAN ECLIPSE 2D space campaign"><title>TIYAN ECLIPSE</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070918;color:#eef2ff;font-family:system-ui,Arial,sans-serif}button,select{font:inherit}#game{display:block;width:100vw;height:100dvh;touch-action:none}
-.hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;font-weight:700;text-shadow:0 2px 8px #000}.pill{background:#101936dd;border:1px solid #52618a88;border-radius:14px;padding:8px 10px;font-size:12px}
-#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#050817aa;padding:18px}.panel{width:min(440px,100%);background:linear-gradient(145deg,#172348f5,#090e22f5);border:1px solid #7387c477;border-radius:22px;padding:24px 20px;text-align:center;box-shadow:0 20px 70px #000a}
-h1{margin:0 0 8px;letter-spacing:3px;font-size:clamp(28px,7vw,44px)}p{color:#c3cce7;line-height:1.5}.sub{font-size:12px;letter-spacing:2px;color:#9bb0ff}
-button,select{border:1px solid #718cff;background:#526cff;color:white;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;margin:5px}select{background:#101936;color:#eef2ff}button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:3px}button:active{transform:scale(.97)}
-#controls{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 20px;pointer-events:none}.ctrl{pointer-events:auto;width:68px;height:58px;border-radius:18px;background:#263765dd;border:1px solid #91a7ff99;color:white;font-size:26px;margin:0;touch-action:manipulation}
-#pause{position:fixed;right:12px;top:58px;margin:0;padding:8px 12px;background:#101936dd}#controls.hidden,#overlay.hidden{display:none!important}
-@media(min-width:700px){#controls{max-width:520px;left:50%;right:auto;width:100%;transform:translateX(-50%)}}
-</style>
-</head>
-<body>
-<canvas id="game" aria-label="TIYAN ECLIPSE game area"></canvas>
-<div class="hud"><div class="pill">TIYAN • ECLIPSE</div><div class="pill">DISTANCE <span id="score">0</span> m</div><div class="pill"><span id="modeLabel">NORMAL</span></div></div>
-<button id="pause" class="hidden" type="button" aria-label="Pause game">Ⅱ</button>
-<div id="overlay"><main class="panel">
-<div class="sub">HUMAN VS ALIEN • SPACE RUNNER</div><h1 id="title">TIYAN ECLIPSE</h1>
-<p id="message">Dodge the energy gates, collect star cores and stay ahead of the Eclipse pursuer.</p>
-<label for="difficulty">Difficulty </label><select id="difficulty"><option value="0.8">Easy</option><option value="1" selected>Normal</option><option value="1.35">Hard</option><option value="1.7">Eclipse</option></select><br>
-<button id="start" type="button">START RUN</button>
-<p style="font-size:12px">Move: ← → / A D • Mobile: use the arrow buttons</p>
-</main></div>
-<div id="controls" class="hidden"><button class="ctrl" id="left" type="button" aria-label="Move left">‹</button><button class="ctrl" id="right" type="button" aria-label="Move right">›</button></div>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050817;color:#f2f5ff;font-family:system-ui,Arial}button{font:inherit;cursor:pointer}#game{display:block;width:100vw;height:100dvh;touch-action:none}.hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;gap:5px;pointer-events:none}.chip{background:#0b1534dd;border:1px solid #7894ff66;border-radius:12px;padding:7px 9px;font-size:11px;font-weight:800}#pauseBtn{position:fixed;top:55px;right:10px;background:#18254ddd;color:white;border:1px solid #90a8ff88;border-radius:11px;padding:7px 12px}#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#030716b8;padding:14px;overflow:auto}.panel{width:min(470px,100%);max-height:91dvh;overflow:auto;background:linear-gradient(145deg,#17264cf5,#080e23f7);border:1px solid #7895ff66;border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 22px 80px #000c}.eyebrow{font-size:11px;letter-spacing:3px;color:#9eb2ff;font-weight:800}.logo{font-size:clamp(30px,8vw,48px);font-weight:1000;letter-spacing:3px;margin:8px 0}.logo span{color:#62edff}p{color:#c6d1ef;line-height:1.5;font-size:14px}.muted{font-size:12px;color:#9baacc}.btn{border:1px solid #8aa0ff;background:linear-gradient(135deg,#586fff,#7d55e8);color:white;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:850;margin:5px;min-width:120px}.btn.secondary{background:#17264b;border-color:#657bb9}.btn.ghost{background:#0b1430;border-color:#53678f}.btn:disabled{opacity:.4}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:13px 0}.stat{background:#0c1735;border:1px solid #536a9d66;border-radius:12px;padding:10px}.stat b{display:block;color:#62edff;font-size:19px}.stat small{color:#9eafd4}.levelRow{display:flex;justify-content:space-between;align-items:center;padding:8px;margin:6px 0;background:#0c1735;border:1px solid #536a9d55;border-radius:10px;font-size:13px}#touch{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;pointer-events:none}.pad{display:flex;gap:9px;pointer-events:auto}.touchBtn{width:62px;height:54px;border-radius:16px;border:1px solid #8ba6ff99;background:#182b56dd;color:white;font-size:25px;font-weight:900;touch-action:manipulation}#boostBtn{width:auto;padding:0 14px;font-size:12px;background:#164c65dd}#bossBar{position:fixed;top:88px;left:15%;width:70%;height:8px;background:#101936;border:1px solid #93a5ff77;border-radius:20px;overflow:hidden;display:none}#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ff4f86,#b16aff)}.hidden{display:none!important}@media(min-width:700px){#touch{max-width:540px;left:50%;right:auto;width:100%;transform:translateX(-50%)}}
+</style></head><body>
+<canvas id="game" aria-label="TIYAN ECLIPSE game"></canvas>
+<div class="hud"><div class="chip">TIYAN <span style="color:#62edff">ECLIPSE</span></div><div class="chip">LEVEL <span id="hudLevel">1</span></div><div class="chip">SCORE <span id="hudScore">0</span></div><div class="chip">COINS <span id="hudCoins">0</span></div></div>
+<button id="pauseBtn" class="hidden">Ⅱ PAUSE</button><div id="bossBar"><div id="bossFill"></div></div>
+<div id="touch" class="hidden"><div class="pad"><button class="touchBtn" id="leftBtn">‹</button><button class="touchBtn" id="rightBtn">›</button></div><div class="pad"><button class="touchBtn" id="boostBtn">⚡ BOOST</button></div></div>
+<div id="overlay"><main class="panel" id="panel"></main></div>
 <script>
-(()=> {
-'use strict';
-const canvas=document.getElementById('game');
-const ctx=canvas.getContext('2d');
-const scoreEl=document.getElementById('score');
-const overlay=document.getElementById('overlay');
-const titleEl=document.getElementById('title');
-const messageEl=document.getElementById('message');
-const startBtn=document.getElementById('start');
-const controls=document.getElementById('controls');
-const pauseBtn=document.getElementById('pause');
-const difficulty=document.getElementById('difficulty');
-const modeLabel=document.getElementById('modeLabel');
-if(!ctx){messageEl.textContent='Your browser does not support Canvas. Please open this game in an updated browser.';startBtn.disabled=true;return;}
-
-let width=0,height=0,dpr=1,lane=0,objects=[],distance=0,speed=1;
-let state='menu',lastTime=0,spawnTimer=0,stars=[];
-let best=0;
-try{best=Number(localStorage.getItem('tiyanEclipseBest')||0)||0;}catch(_){best=0;}
-
-function resize(){
- dpr=Math.min(window.devicePixelRatio||1,2);
- width=window.innerWidth;height=window.innerHeight;
- canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
- canvas.style.width=width+'px';canvas.style.height=height+'px';
- ctx.setTransform(dpr,0,0,dpr,0,0);
- stars=Array.from({length:Math.max(50,Math.floor(width*height/9000))},()=>({x:Math.random()*width,y:Math.random()*height,z:Math.random()*.8+.2}));
- draw();
-}
-function laneX(which,z){
- const spread=width*.08+width*.36*z;
- return width/2+which*spread;
-}
-function draw(){
- ctx.clearRect(0,0,width,height);
- const bg=ctx.createLinearGradient(0,0,0,height);
- bg.addColorStop(0,'#05091d');bg.addColorStop(.55,'#171c48');bg.addColorStop(1,'#080b20');
- ctx.fillStyle=bg;ctx.fillRect(0,0,width,height);
- for(const star of stars){ctx.globalAlpha=.3+star.z*.6;ctx.fillStyle='#c9d8ff';ctx.fillRect(star.x,star.y,1.3*star.z,1.3*star.z);}
- ctx.globalAlpha=1;
- ctx.fillStyle='#222d62';ctx.beginPath();ctx.moveTo(width*.5,height*.25);ctx.lineTo(width*.04,height);ctx.lineTo(width*.96,height);ctx.closePath();ctx.fill();
- ctx.strokeStyle='#738cff88';ctx.lineWidth=2;
- for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(width*.5,height*.25);ctx.lineTo(width*.5+i*width*.46,height);ctx.stroke();}
- for(let i=0;i<12;i++){const z=((i/12+distance*.006)%1),y=height*.25+z*z*height*.75;ctx.strokeStyle='#91aaff'+Math.floor(z*100).toString(16).padStart(2,'0');ctx.beginPath();ctx.moveTo(width*.5-z*width*.46,y);ctx.lineTo(width*.5+z*width*.46,y);ctx.stroke();}
- for(const obj of objects){
-  const z=obj.z,y=height*.25+z*z*height*.75,x=laneX(obj.lane,z),size=12+z*34;
-  ctx.save();ctx.translate(x,y);
-  if(obj.type==='core'){ctx.fillStyle='#65f7ff';ctx.shadowColor='#65f7ff';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(0,-size*.7,size*.28,0,Math.PI*2);ctx.fill();}
-  else{ctx.fillStyle='#ff527c';ctx.shadowColor='#ff275e';ctx.shadowBlur=18;ctx.fillRect(-size*.48,-size*1.6,size*.96,size*1.6);ctx.fillStyle='#ffd1df';ctx.fillRect(-size*.25,-size*1.35,size*.5,size*.15);}
-  ctx.restore();
- }
- const px=laneX(lane,1),py=height*.86;
- ctx.save();ctx.translate(px,py);ctx.fillStyle='#60eaff';ctx.shadowColor='#60eaff';ctx.shadowBlur=22;ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(24,20);ctx.lineTo(0,12);ctx.lineTo(-24,20);ctx.closePath();ctx.fill();ctx.restore();
- if(state==='running'||state==='paused'){ctx.fillStyle='#ff3e71';ctx.shadowColor='#ff3e71';ctx.shadowBlur=20;ctx.beginPath();ctx.arc(width/2,height*.12+Math.sin(distance*.08)*5,13,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
-}
-function showMenu(kind){
- overlay.classList.remove('hidden');controls.classList.add('hidden');pauseBtn.classList.add('hidden');
- if(kind==='over'){titleEl.textContent='RUN ENDED';messageEl.textContent='Distance: '+Math.floor(distance)+' m • Best: '+best+' m';startBtn.textContent='RESTART';}
- else if(kind==='paused'){titleEl.textContent='PAUSED';messageEl.textContent='Your run is paused. Resume when ready.';startBtn.textContent='RESUME';}
- else{titleEl.textContent='TIYAN ECLIPSE';messageEl.textContent='Dodge the energy gates, collect star cores and stay ahead of the Eclipse pursuer.';startBtn.textContent='START RUN';}
-}
-function finishRun(){
- state='over';
- const result=Math.floor(distance);
- if(result>best){best=result;try{localStorage.setItem('tiyanEclipseBest',String(best));}catch(_){}}
- showMenu('over');
-}
-function move(direction){if(state!=='running')return;lane=Math.max(-1,Math.min(1,lane+direction));}
-function startRun(){
- if(state==='paused'){state='running';overlay.classList.add('hidden');controls.classList.remove('hidden');pauseBtn.classList.remove('hidden');lastTime=performance.now();requestAnimationFrame(frame);return;}
- speed=Number(difficulty.value)||1;
- modeLabel.textContent=difficulty.options[difficulty.selectedIndex].text.toUpperCase();
- lane=0;objects=[];distance=0;spawnTimer=0;scoreEl.textContent='0';
- state='running';lastTime=performance.now();
- overlay.classList.add('hidden');controls.classList.remove('hidden');pauseBtn.classList.remove('hidden');
- requestAnimationFrame(frame);
-}
-function pauseRun(){if(state!=='running')return;state='paused';showMenu('paused');}
-function frame(now){
- if(state!=='running'){draw();return;}
- const dt=Math.min(Math.max((now-lastTime)/16.67,0),2.5);lastTime=now;
- distance+=speed*dt;scoreEl.textContent=String(Math.floor(distance));
- spawnTimer+=dt;
- if(spawnTimer>Math.max(22,54/speed)){
-  spawnTimer=0;
-  const obstacleLane=Math.floor(Math.random()*3)-1;
-  objects.push({lane:obstacleLane,z:.08,type:Math.random()<.27?'core':'gate',checked:false});
- }
- for(let i=objects.length-1;i>=0;i--){
-  const obj=objects[i];obj.z+=.008*speed*dt;
-  if(!obj.checked&&obj.z>=.91&&obj.z<=1.04&&obj.lane===lane){
-   obj.checked=true;
-   if(obj.type==='core'){distance+=30;objects.splice(i,1);continue;}
-   finishRun();draw();return;
-  }
- }
- objects=objects.filter(obj=>obj.z<1.08);
- draw();
- requestAnimationFrame(frame);
-}
-document.addEventListener('keydown',event=>{
- if(['ArrowLeft','ArrowRight','a','A','d','D',' '].includes(event.key))event.preventDefault();
- if(event.repeat)return;
- if(event.key==='ArrowLeft'||event.key==='a'||event.key==='A')move(-1);
- if(event.key==='ArrowRight'||event.key==='d'||event.key==='D')move(1);
- if(event.key===' '&&state==='running')pauseRun();
-});
-document.getElementById('left').addEventListener('pointerdown',()=>move(-1));
-document.getElementById('right').addEventListener('pointerdown',()=>move(1));
-startBtn.addEventListener('click',startRun);
-pauseBtn.addEventListener('click',pauseRun);
-window.addEventListener('resize',resize);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='running')pauseRun();});
-resize();draw();showMenu('start');
-})();
-</script>
-</body>
-</html>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d'),overlay=$('overlay'),panel=$('panel'),touch=$('touch'),pauseBtn=$('pauseBtn'),bossBar=$('bossBar'),bossFill=$('bossFill');
+const SAVE='tiyanEclipseCampaignV1',fresh=()=>({unlocked:1,coins:0,best:0,upgrades:{shield:0,boost:0,magnet:0},sound:true});
+let save=fresh();try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(s&&typeof s==='object')save={...fresh(),...s,upgrades:{...fresh().upgrades,...(s.upgrades||{})}};}catch(e){}
+const saveNow=()=>{try{localStorage.setItem(SAVE,JSON.stringify(save));}catch(e){}};
+let W=0,H=0,DPR=1,stars=[],state='menu',level=1,difficulty=1,score=0,runCoins=0,travel=0,target=900,lane=0,objects=[],particles=[],boss=null,spawn=0,last=0,shield=0,boost=0,boostCooldown=0,coreCharge=0,flash=0,muted=!save.sound,swipeStart=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);stars=Array.from({length:100},()=>({x:Math.random()*W,y:Math.random()*H,z:.2+Math.random()*.8}));draw();}
+function beep(freq,dur,type){if(muted)return;try{const ac=resize.ac||(resize.ac=new(window.AudioContext||window.webkitAudioContext)()),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=freq||440;g.gain.setValueAtTime(.04,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+(dur||.07));o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(dur||.07));}catch(e){}}
+function show(html){panel.innerHTML=html;overlay.classList.remove('hidden');}function hide(){overlay.classList.add('hidden');}
+function updateHud(){$('hudLevel').textContent=level;$('hudScore').textContent=Math.floor(score);$('hudCoins').textContent=save.coins+runCoins;}
+function menu(){state='menu';touch.classList.add('hidden');pauseBtn.classList.add('hidden');bossBar.style.display='none';
+show('<div class="eyebrow">A 2D SPACE SURVIVAL CAMPAIGN</div><div class="logo">TIYAN <span>ECLIPSE</span></div><p>Race through star lanes, collect energy cores, survive alien attacks and defeat the Eclipse guardians.</p><div class="grid"><div class="stat"><b>'+save.unlocked+'/20</b><small>LEVELS UNLOCKED</small></div><div class="stat"><b>'+save.coins+'</b><small>STAR COINS</small></div><div class="stat"><b>'+save.best+'</b><small>BEST SCORE</small></div><div class="stat"><b>'+(save.upgrades.shield+save.upgrades.boost+save.upgrades.magnet)+'</b><small>UPGRADES OWNED</small></div></div><button class="btn" id="playBtn">▶ PLAY CAMPAIGN</button><button class="btn secondary" id="levelsBtn">LEVEL SELECT</button><button class="btn secondary" id="shopBtn">★ HANGAR / UPGRADES</button><div><button class="btn ghost" id="soundBtn">'+(muted?'🔇 SOUND OFF':'🔊 SOUND ON')+'</button><button class="btn ghost" id="resetBtn">RESET SAVE</button></div><p class="muted">Keyboard: ← → or A/D • Space: boost • P: pause<br>Mobile: arrows, swipe or BOOST button</p>');
+$('playBtn').onclick=()=>startLevel(Math.min(save.unlocked,20));$('levelsBtn').onclick=levelSelect;$('shopBtn').onclick=shop;$('soundBtn').onclick=()=>{muted=!muted;save.sound=!muted;saveNow();menu();};$('resetBtn').onclick=()=>{if(confirm('Reset all campaign progress and upgrades?')){save=fresh();saveNow();menu();}};updateHud();}
+function levelSelect(){let rows='';for(let i=1;i<=20;i++)rows+='<div class="levelRow"><span>LEVEL '+String(i).padStart(2,'0')+(i%5===0?' 👾 BOSS':'')+'</span><button class="btn '+(i<=save.unlocked?'':'ghost')+'" style="min-width:84px;padding:7px" data-level="'+i+'" '+(i>save.unlocked?'disabled':'')+'>'+(i<=save.unlocked?'PLAY':'LOCKED')+'</button></div>';
+show('<div class="eyebrow">CAMPAIGN MAP</div><h2>SELECT LEVEL</h2><p>Complete sectors in order. Every fifth level has a guardian fight.</p>'+rows+'<button class="btn secondary" id="backBtn">BACK</button>');panel.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>startLevel(Number(b.dataset.level)));$('backBtn').onclick=menu;}
+const items=[{id:'shield',name:'Shield Core',desc:'Extra shield time at start',cost:80,max:3},{id:'boost',name:'Boost Cell',desc:'Longer boost and faster recharge',cost:100,max:3},{id:'magnet',name:'Core Magnet',desc:'Attract nearby star cores',cost:90,max:3}];
+function shop(){let rows=items.map(it=>{let n=save.upgrades[it.id];return '<div class="levelRow"><span><b>'+it.name+'</b><br><small>'+it.desc+' • '+n+'/'+it.max+'</small></span><button class="btn" data-buy="'+it.id+'" '+(n>=it.max||save.coins<it.cost*(n+1)?'disabled':'')+'>'+(n>=it.max?'MAX':'BUY '+it.cost*(n+1)+' ◈')+'</button></div>';}).join('');
+show('<div class="eyebrow">PILOT HANGAR</div><h2>UPGRADES</h2><p>Available star coins: <b style="color:#62edff">'+save.coins+'</b></p>'+rows+'<button class="btn secondary" id="backBtn">BACK</button>');
+panel.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{let id=b.dataset.buy,it=items.find(x=>x.id===id),cost=it.cost*(save.upgrades[id]+1);if(save.coins>=cost&&save.upgrades[id]<it.max){save.coins-=cost;save.upgrades[id]++;saveNow();beep(720,.12);shop();}});$('backBtn').onclick=menu;}
+function startLevel(n){level=n;difficulty=1+(n-1)*.035;target=760+n*85;score=0;runCoins=0;travel=0;lane=0;objects=[];particles=[];spawn=0;shield=save.upgrades.shield*.8;boost=0;boostCooldown=0;coreCharge=0;flash=0;boss=n%5===0?{hp:100,max:100,clock:0,fire:0}:null;state='running';last=performance.now();hide();touch.classList.remove('hidden');pauseBtn.classList.remove('hidden');bossBar.style.display=boss?'block':'none';updateHud();requestAnimationFrame(frame);beep(520,.1);}
+function pauseGame(){if(state!=='running')return;state='paused';show('<div class="eyebrow">MISSION PAUSED</div><h2>PAUSED</h2><p>Level '+level+' • Score '+Math.floor(score)+'</p><button class="btn" id="resumeBtn">RESUME</button><button class="btn secondary" id="restartBtn">RESTART LEVEL</button><button class="btn ghost" id="menuBtn">MAIN MENU</button>');$('resumeBtn').onclick=()=>{state='running';hide();last=performance.now();requestAnimationFrame(frame);};$('restartBtn').onclick=()=>startLevel(level);$('menuBtn').onclick=menu;touch.classList.add('hidden');pauseBtn.classList.add('hidden');}
+function spawnObject(type,l,z){objects.push({type:type,lane:l,z:z||.08,hit:false});}
+function burst(x,y,color,count){for(let i=0;i<(count||12);i++)particles.push({x:x,y:y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,life:25+Math.random()*20,color:color});}
+function collect(o){if(o.type==='core'){runCoins+=5;coreCharge++;score+=40;burst(laneX(lane,1),H*.82,'#65f7ff',10);beep(780,.07);if(coreCharge>=3){shield=Math.max(shield,2.2);coreCharge=0;}}if(o.type==='shield'){shield=Math.max(shield,4);beep(600,.15);}if(o.type==='coin'){runCoins+=10;score+=20;beep(920,.05);}}
+function hit(){if(shield>0){shield=0;flash=1;burst(laneX(lane,1),H*.82,'#65f7ff',22);beep(180,.2,'triangle');return false;}flash=1;burst(laneX(lane,1),H*.82,'#ff547e',28);gameOver();return true;}
+function gameOver(){state='over';save.coins+=runCoins;save.best=Math.max(save.best,Math.floor(score));saveNow();touch.classList.add('hidden');pauseBtn.classList.add('hidden');bossBar.style.display='none';show('<div class="eyebrow">SHIP SIGNAL LOST</div><h2>RUN OVER</h2><p>You reached '+Math.floor(travel)+' m in Level '+level+'.</p><div class="grid"><div class="stat"><b>'+Math.floor(score)+'</b><small>SCORE</small></div><div class="stat"><b>'+runCoins+'</b><small>COINS EARNED</small></div></div><button class="btn" id="retryBtn">TRY AGAIN</button><button class="btn secondary" id="menuBtn">MAIN MENU</button>');$('retryBtn').onclick=()=>startLevel(level);$('menuBtn').onclick=menu;updateHud();}
+function completeLevel(){state='complete';let bonus=50+level*10;runCoins+=bonus;save.coins+=runCoins;save.best=Math.max(save.best,Math.floor(score));save.unlocked=Math.max(save.unlocked,Math.min(20,level+1));saveNow();touch.classList.add('hidden');pauseBtn.classList.add('hidden');bossBar.style.display='none';beep(980,.25);
+show('<div class="eyebrow">SECTOR CLEARED</div><h2>'+(boss?'GUARDIAN DEFEATED':'LEVEL COMPLETE')+'!</h2><p>Level '+level+' secured. Next sector: '+Math.min(20,level+1)+'.</p><div class="grid"><div class="stat"><b>'+Math.floor(score)+'</b><small>FINAL SCORE</small></div><div class="stat"><b>+'+runCoins+'</b><small>COINS EARNED</small></div><div class="stat"><b>+'+bonus+'</b><small>LEVEL BONUS</small></div><div class="stat"><b>'+save.coins+'</b><small>TOTAL COINS</small></div></div><button class="btn" id="nextBtn">'+(level>=20?'CAMPAIGN COMPLETE':'NEXT LEVEL ▶')+'</button><button class="btn secondary" id="shopBtn">UPGRADES</button><button class="btn ghost" id="menuBtn">MAIN MENU</button>');
+$('nextBtn').onclick=()=>level>=20?menu():startLevel(level+1);$('shopBtn').onclick=shop;$('menuBtn').onclick=menu;updateHud();}
+function laneX(l,z){return W/2+l*(W*.08+W*.36*z);}
+function draw(){ctx.clearRect(0,0,W,H);let bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#05091e');bg.addColorStop(.52,'#171d4a');bg.addColorStop(1,'#070b20');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+for(const s of stars){ctx.globalAlpha=.25+s.z*.65;ctx.fillStyle='#d8e4ff';ctx.fillRect(s.x,s.y,1.4*s.z,1.4*s.z);}ctx.globalAlpha=1;ctx.fillStyle='#182650';ctx.beginPath();ctx.moveTo(W/2,H*.22);ctx.lineTo(W*.025,H);ctx.lineTo(W*.975,H);ctx.closePath();ctx.fill();
+for(let i=-1;i<=1;i++){ctx.strokeStyle='#6d8dff77';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W/2,H*.22);ctx.lineTo(W/2+i*W*.46,H);ctx.stroke();}
+for(let i=0;i<14;i++){let z=((i/14+travel*.003)%1),y=H*.22+z*z*H*.78;ctx.strokeStyle='rgba(128,157,255,'+(.12+z*.35)+')';ctx.beginPath();ctx.moveTo(W/2-z*W*.46,y);ctx.lineTo(W/2+z*W*.46,y);ctx.stroke();}
+for(const o of objects){let x=laneX(o.lane,o.z),y=H*.22+o.z*o.z*H*.78,size=10+o.z*34;ctx.save();ctx.translate(x,y);
+if(o.type==='core'||o.type==='coin'){ctx.fillStyle=o.type==='core'?'#65f7ff':'#ffe27a';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=18;ctx.beginPath();ctx.arc(0,-size*.65,size*.3,0,Math.PI*2);ctx.fill();}
+else if(o.type==='shield'){ctx.strokeStyle='#65f7ff';ctx.lineWidth=4;ctx.shadowColor='#65f7ff';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(0,-size*.7,size*.42,0,Math.PI*2);ctx.stroke();}
+else if(o.type==='orb'){ctx.fillStyle='#ff4d83';ctx.shadowColor='#ff4d83';ctx.shadowBlur=20;ctx.beginPath();ctx.arc(0,-size*.6,size*.35,0,Math.PI*2);ctx.fill();}
+else{ctx.fillStyle='#ff4d83';ctx.shadowColor='#ff275e';ctx.shadowBlur=18;ctx.fillRect(-size*.48,-size*1.5,size*.96,size*1.5);ctx.fillStyle='#ffd8e3';ctx.fillRect(-size*.22,-size*1.25,size*.44,size*.12);}ctx.restore();}
+if(boss){let by=H*.15+Math.sin(boss.clock*3)*7;ctx.save();ctx.translate(W/2,by);ctx.fillStyle='#7d4dff';ctx.shadowColor='#ff4e99';ctx.shadowBlur=28;ctx.beginPath();ctx.moveTo(0,-28);ctx.lineTo(44,-8);ctx.lineTo(30,25);ctx.lineTo(0,34);ctx.lineTo(-30,25);ctx.lineTo(-44,-8);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.shadowBlur=0;ctx.fillRect(-18,-4,10,5);ctx.fillRect(8,-4,10,5);ctx.restore();bossFill.style.width=Math.max(0,boss.hp/boss.max*100)+'%';}
+ctx.save();ctx.translate(laneX(lane,1),H*.85);ctx.fillStyle='#65edff';ctx.shadowColor='#65edff';ctx.shadowBlur=shield>0?35:20;ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(25,22);ctx.lineTo(0,13);ctx.lineTo(-25,22);ctx.closePath();ctx.fill();if(shield>0){ctx.strokeStyle='#65edff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-5,36,0,Math.PI*2);ctx.stroke();}ctx.restore();
+for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/40);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,3,3);}ctx.globalAlpha=1;if(flash>0){ctx.fillStyle='rgba(255,55,110,'+flash*.18+')';ctx.fillRect(0,0,W,H);}}
+function move(d){if(state!=='running')return;lane=clamp(lane+d,-1,1);beep(240,.025);}
+function activateBoost(){if(state!=='running'||boostCooldown>0)return;boost=2.5+save.upgrades.boost*.65;boostCooldown=8-save.upgrades.boost*.8;beep(850,.14,'sawtooth');}
+function frame(now){if(state!=='running')return;let dt=Math.min(Math.max((now-last)/1000,0),.04);last=now;let pace=(.42+level*.025)*difficulty*(boost>0?1.2:1);travel+=pace*dt*60;score+=dt*60*(boost>0?1.5:1);spawn+=dt*60;shield=Math.max(0,shield-dt);boost=Math.max(0,boost-dt);boostCooldown=Math.max(0,boostCooldown-dt);flash=Math.max(0,flash-dt*2.5);
+let bossStart=target*.62;if(!boss&&travel<target&&spawn>Math.max(25,62-level*1.3)){spawn=0;let l=Math.floor(Math.random()*3)-1,r=Math.random();spawnObject(r<.16?'core':r<.21?'coin':r<.24?'shield':'gate',l);if(level>3&&r>.7)spawnObject('gate',clamp(l+(Math.random()<.5?1:-1),-1,1),.02);}
+if(boss&&travel>bossStart){boss.clock+=dt;boss.fire+=dt;if(boss.fire>Math.max(.5,1.5-level*.025)){boss.fire=0;spawnObject('orb',Math.floor(Math.random()*3)-1,.12);}if(boss.clock>Math.max(8,18-level*.3)){boss.hp-=Math.max(5,9+save.upgrades.boost*2);boss.clock=0;burst(W/2,H*.18,'#b17cff',8);}}
+for(let i=objects.length-1;i>=0;i--){let o=objects[i];o.z+=dt*(.43+level*.014)*(boost>0?1.15:1);let magnet=save.upgrades.magnet*.09;if(o.type==='core'&&magnet>0&&o.z>.65&&o.lane!==lane&&Math.abs(o.lane-lane)===1&&Math.random()<magnet)o.lane=lane;
+if(!o.hit&&o.z>.88&&o.z<1.06&&o.lane===lane){o.hit=true;if(['core','coin','shield'].includes(o.type)){collect(o);objects.splice(i,1);continue;}if(o.type==='orb'||o.type==='gate'){objects.splice(i,1);if(hit())return;}}}
+objects=objects.filter(o=>o.z<1.12);for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx;p.y+=p.vy;p.life--;if(p.life<=0)particles.splice(i,1);}
+if(boss&&boss.hp<=0){completeLevel();return;}if(travel>=target&&!boss){completeLevel();return;}if(boss&&travel>=target&&boss.hp>0)boss.hp-=dt*5;updateHud();draw();requestAnimationFrame(frame);}
+$('leftBtn').onclick=()=>move(-1);$('rightBtn').onclick=()=>move(1);$('boostBtn').onclick=activateBoost;pauseBtn.onclick=pauseGame;
+document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','a','A','d','D',' ','p','P'].includes(e.key))e.preventDefault();if(e.repeat)return;if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')move(-1);if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')move(1);if(e.key===' ')activateBoost();if((e.key==='p'||e.key==='P')&&state==='running')pauseGame();});
+canvas.addEventListener('pointerdown',e=>{swipeStart={x:e.clientX,y:e.clientY};});canvas.addEventListener('pointerup',e=>{if(!swipeStart)return;let dx=e.clientX-swipeStart.x;if(Math.abs(dx)>24)move(dx<0?-1:1);swipeStart=null;});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='running')pauseGame();});window.addEventListener('resize',resize);resize();menu();
+})();</script></body></html>
