@@ -1,35 +1,36 @@
-# TIYAN ECLIPSE
+# TIYAN ECLIPSE 3D
 
-A mobile-friendly 2D space-runner campaign game built with HTML Canvas and vanilla JavaScript.
+A mobile-friendly 3D sci-fi space-survival campaign built with Three.js and JavaScript.
 
 ## Play
 
 https://projectmy929-commits.github.io/TIYAN-ECLIPSE/
 
-## Features
+## Current features
 
-- 20 campaign levels with increasing difficulty
-- Guardian encounters on every fifth level
-- Three-lane movement, energy gates and incoming alien orbs
+- 3D third-person spaceflight scene with a procedural pilot avatar seated in the spacecraft
+- Procedural 3D spacecraft, starfield, illuminated flight corridor and fog
+- 20 campaign sectors with increasing difficulty
+- Guardian encounters every fifth sector
+- Three-lane movement, hostile drones and asteroids
 - Collectible energy cores, coins and shield pickups
-- Temporary boost ability
-- Upgrade hangar: shield, boost and core magnet
+- Temporary ion boost and upgrade hangar
 - Level select and campaign unlock progression
-- Local save for unlocked levels, coins, best score and upgrades
+- Local browser save for unlocked sectors, coins, best score and upgrades
 - Keyboard, touch buttons and swipe controls
-- Pause/resume, sound toggle and responsive mobile layout
+- Pause/resume and responsive mobile layout
 
 ## Controls
 
 - Desktop: Left/Right arrows or A/D
 - Boost: Space
 - Pause: P
-- Mobile: on-screen arrows, swipe left/right, and BOOST button
+- Mobile: on-screen arrows, swipe left/right and BOOST button
 
-## Run locally
+## Technical notes
 
-Open `index.html` in a modern browser. No external libraries or build step are required.
-
-## Project scope
-
-This is a complete playable 2D browser-game implementation. It is not a 3D game and does not claim the original 421-level design; the current campaign contains 20 playable levels.
+- Uses Three.js 0.160.0 from jsDelivr CDN; an internet connection is required to load the 3D engine.
+- Open `index.html` in a modern browser or use the GitHub Pages link.
+- The pilot is a procedural in-game 3D character, not a photorealistic scan of the developer.
+- Playgama Bridge integration, archive qualification and catalog publishing are not yet complete.
+- Browser compatibility and real-device gameplay testing are still required before calling this release production-ready.
