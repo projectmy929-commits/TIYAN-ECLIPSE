@@ -325,7 +325,8 @@ func _spawn_boss() -> void:
 	sphere.radius = 3.4
 	collision.shape = sphere
 	boss_node.add_child(collision)
-	boss_node.area_entered.connect(_on_boss_area_entered)
+	boss_node.collision_layer = 4
+	boss_node.collision_mask = 0
 	add_child(boss_node)
 	message_label.text = "GUARDIAN %d/4 // HIT IT WITH LASERS" % (boss_count + 1)
 	_play_sfx(180.0, 0.4)
