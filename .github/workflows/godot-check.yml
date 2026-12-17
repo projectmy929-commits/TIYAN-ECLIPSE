@@ -22,3 +22,5 @@ jobs:
           use-dotnet: false
       - name: Import and validate project
         run: godot --headless --editor --path godot --quit
+      - name: Launch game headlessly for startup smoke test
+        run: godot --headless --path godot --quit-after 5
