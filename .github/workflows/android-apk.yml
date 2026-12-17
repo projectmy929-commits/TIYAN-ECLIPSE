@@ -1,0 +1,35 @@
+name: Build TIYAN ECLIPSE Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "godot/**"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug-apk:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate Godot project
+        run: godot --headless --editor --path godot --quit
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          godot --headless --path godot --export-debug "Android" build/TIYAN-ECLIPSE-debug.apk
+          test -s build/TIYAN-ECLIPSE-debug.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TIYAN-ECLIPSE-Android-debug
+          path: build/TIYAN-ECLIPSE-debug.apk
+          if-no-files-found: error
+          retention-days: 14
