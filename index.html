@@ -1,53 +1,150 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#080b1b"><title>TIYAN ECLIPSE — Space Run</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080b1b">
+<meta name="description" content="TIYAN ECLIPSE — a mobile-friendly space runner game.">
+<title>TIYAN ECLIPSE — Space Run</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070918;color:#eef2ff;font-family:system-ui,Arial}
-#game{display:block;width:100vw;height:100vh;touch-action:none}
-.hud{position:fixed;inset:12px 12px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-weight:700;text-shadow:0 2px 8px #000}
-.pill{background:#101936cc;border:1px solid #52618a88;border-radius:14px;padding:8px 12px;font-size:13px}
-#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#05081799;padding:20px}
-.panel{width:min(440px,100%);background:linear-gradient(145deg,#172348f5,#090e22f5);border:1px solid #7387c477;border-radius:22px;padding:24px;text-align:center;box-shadow:0 20px 70px #000a}
-h1{margin:0 0 8px;letter-spacing:3px;font-size:clamp(28px,7vw,44px)}p{color:#c3cce7;line-height:1.5}.sub{font-size:12px;letter-spacing:2px;color:#8fa8ff}
-button,select{border:1px solid #718cff;background:#526cff;color:white;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;margin:5px}
-select{background:#101936;color:#eef2ff}button:active{transform:scale(.97)}
-#controls{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;pointer-events:none}
-.ctrl{pointer-events:auto;width:68px;height:58px;border-radius:18px;background:#263765aa;border:1px solid #91a7ff88;color:white;font-size:25px}
-.hidden{display:none!important}
-</style></head>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070918;color:#eef2ff;font-family:system-ui,Arial,sans-serif}button,select{font:inherit}#game{display:block;width:100vw;height:100dvh;touch-action:none}
+.hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;font-weight:700;text-shadow:0 2px 8px #000}.pill{background:#101936dd;border:1px solid #52618a88;border-radius:14px;padding:8px 10px;font-size:12px}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#050817aa;padding:18px}.panel{width:min(440px,100%);background:linear-gradient(145deg,#172348f5,#090e22f5);border:1px solid #7387c477;border-radius:22px;padding:24px 20px;text-align:center;box-shadow:0 20px 70px #000a}
+h1{margin:0 0 8px;letter-spacing:3px;font-size:clamp(28px,7vw,44px)}p{color:#c3cce7;line-height:1.5}.sub{font-size:12px;letter-spacing:2px;color:#9bb0ff}
+button,select{border:1px solid #718cff;background:#526cff;color:white;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;margin:5px}select{background:#101936;color:#eef2ff}button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:3px}button:active{transform:scale(.97)}
+#controls{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 20px;pointer-events:none}.ctrl{pointer-events:auto;width:68px;height:58px;border-radius:18px;background:#263765dd;border:1px solid #91a7ff99;color:white;font-size:26px;margin:0;touch-action:manipulation}
+#pause{position:fixed;right:12px;top:58px;margin:0;padding:8px 12px;background:#101936dd}#controls.hidden,#overlay.hidden{display:none!important}
+@media(min-width:700px){#controls{max-width:520px;left:50%;right:auto;width:100%;transform:translateX(-50%)}}
+</style>
+</head>
 <body>
-<canvas id="game"></canvas>
-<div class="hud"><div class="pill">TIYAN • ECLIPSE</div><div class="pill">DISTANCE <span id="score">0</span> m</div><div class="pill" id="modeLabel">NORMAL</div></div>
-<div id="overlay"><div class="panel"><div class="sub">HUMAN VS ALIEN • SPACE RUNNER</div><h1>TIYAN ECLIPSE</h1><p>Dodge the energy gates, collect star cores and stay ahead of the Eclipse pursuer.</p><label for="difficulty">Difficulty </label><select id="difficulty"><option value="0.8">Easy</option><option value="1" selected>Normal</option><option value="1.35">Hard</option><option value="1.7">Eclipse</option></select><br><button id="start">START RUN</button><p style="font-size:12px">Move: ← → / A D • Mobile: use the arrow buttons</p></div></div>
-<div id="controls" class="hidden"><button class="ctrl" id="left">‹</button><button class="ctrl" id="right">›</button></div>
+<canvas id="game" aria-label="TIYAN ECLIPSE game area"></canvas>
+<div class="hud"><div class="pill">TIYAN • ECLIPSE</div><div class="pill">DISTANCE <span id="score">0</span> m</div><div class="pill"><span id="modeLabel">NORMAL</span></div></div>
+<button id="pause" class="hidden" type="button" aria-label="Pause game">Ⅱ</button>
+<div id="overlay"><main class="panel">
+<div class="sub">HUMAN VS ALIEN • SPACE RUNNER</div><h1 id="title">TIYAN ECLIPSE</h1>
+<p id="message">Dodge the energy gates, collect star cores and stay ahead of the Eclipse pursuer.</p>
+<label for="difficulty">Difficulty </label><select id="difficulty"><option value="0.8">Easy</option><option value="1" selected>Normal</option><option value="1.35">Hard</option><option value="1.7">Eclipse</option></select><br>
+<button id="start" type="button">START RUN</button>
+<p style="font-size:12px">Move: ← → / A D • Mobile: use the arrow buttons</p>
+</main></div>
+<div id="controls" class="hidden"><button class="ctrl" id="left" type="button" aria-label="Move left">‹</button><button class="ctrl" id="right" type="button" aria-label="Move right">›</button></div>
 <script>
-(()=>{const c=document.getElementById('game'),ctx=c.getContext('2d'),scoreEl=document.getElementById('score'),overlay=document.getElementById('overlay'),start=document.getElementById('start'),controls=document.getElementById('controls'),difficulty=document.getElementById('difficulty'),modeLabel=document.getElementById('modeLabel');
-let w,h,dpr,player=0,objects=[],distance=0,speed=1,playing=false,last=0,spawn=0,stars=[],keys={};
-function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;c.style.width=w+'px';c.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:90},()=>({x:Math.random()*w,y:Math.random()*h,z:Math.random()*1+.2}));}
-addEventListener('resize',resize);resize();
-function laneX(lane,z){const horizon=h*.25,base=h*.92,spread=(w*.08)+(w*.36)*z;return w/2+lane*spread}
-function draw(){ctx.clearRect(0,0,w,h);let g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#05091d');g.addColorStop(.55,'#171c48');g.addColorStop(1,'#080b20');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-stars.forEach(s=>{ctx.globalAlpha=.3+s.z*.6;ctx.fillStyle='#c9d8ff';ctx.fillRect(s.x,s.y,1.2*s.z,1.2*s.z)});ctx.globalAlpha=1;
-ctx.fillStyle='#222d62';ctx.beginPath();ctx.moveTo(w*.5,h*.25);ctx.lineTo(w*.04,h);ctx.lineTo(w*.96,h);ctx.closePath();ctx.fill();
-ctx.strokeStyle='#738cff88';ctx.lineWidth=2;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(w*.5,h*.25);ctx.lineTo(w*.5+i*w*.46,h);ctx.stroke()}
-for(let i=0;i<12;i++){let z=((i/12+distance*.006)%1),y=h*.25+z*z*h*.75;ctx.strokeStyle='#91aaff'+Math.floor(z*100).toString(16).padStart(2,'0');ctx.beginPath();ctx.moveTo(w*.5-z*w*.46,y);ctx.lineTo(w*.5+z*w*.46,y);ctx.stroke()}
-objects.forEach(o=>{let z=o.z,y=h*.25+z*z*h*.75,x=laneX(o.lane,z),size=12+z*34;ctx.save();ctx.translate(x,y);if(o.type==='core'){ctx.fillStyle='#65f7ff';ctx.shadowColor='#65f7ff';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(0,-size*.7,size*.28,0,Math.PI*2);ctx.fill()}else{ctx.fillStyle='#ff527c';ctx.shadowColor='#ff275e';ctx.shadowBlur=18;ctx.fillRect(-size*.48,-size*1.6,size*.96,size*1.6);ctx.fillStyle='#ffd1df';ctx.fillRect(-size*.25,-size*1.35,size*.5,size*.15)}ctx.restore()});
-let px=laneX(player,1),py=h*.86;ctx.save();ctx.translate(px,py);ctx.fillStyle='#60eaff';ctx.shadowColor='#60eaff';ctx.shadowBlur=22;ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(24,20);ctx.lineTo(0,12);ctx.lineTo(-24,20);ctx.closePath();ctx.fill();ctx.restore();
-if(playing){ctx.fillStyle='#ff3e71';ctx.shadowColor='#ff3e71';ctx.shadowBlur=20;ctx.beginPath();ctx.arc(w/2,h*.12+Math.sin(distance*.08)*5,13,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}}
-function end(){playing=false;overlay.classList.remove('hidden');overlay.querySelector('h1').textContent='RUN ENDED';overlay.querySelector('p').textContent='Distance: '+Math.floor(distance)+' m. Try again and beat your record.';start.textContent='RESTART';controls.classList.add('hidden')}
-function step(t){if(!playing){draw();requestAnimationFrame(step);return}let dt=Math.min((t-last)/16.67,2)||1;last=t;distance+=speed*dt;scoreEl.textContent=Math.floor(distance);spawn+=dt;
-if(spawn>Math.max(22,54/speed)){spawn=0;let lane=Math.floor(Math.random()*3)-1;objects.push({lane,z:.08,type:Math.random()<.27?'core':'gate'})}
-objects.forEach(o=>o.z+=.008*speed*dt);objects=objects.filter(o=>o.z<1.08);
-if(keys.left)player=Math.max(-1,player-.09*dt);if(keys.right)player=Math.min(1,player+.09*dt);
-for(let i=objects.length-1;i>=0;i--){let o=objects[i];if(o.z>.91&&o.z<1.02&&o.lane===Math.round(player)){if(o.type==='core'){distance+=30;objects.splice(i,1)}else{end();break}}}
-draw();requestAnimationFrame(step)}
-function move(d){player=Math.max(-1,Math.min(1,player+d))}
-addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key)){keys.left=true;e.preventDefault()}if(['ArrowRight','d','D'].includes(e.key)){keys.right=true;e.preventDefault()}});
-addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=false;if(['ArrowRight','d','D'].includes(e.key))keys.right=false});
-document.getElementById('left').onpointerdown=()=>move(-1);document.getElementById('right').onpointerdown=()=>move(1);
-start.onclick=()=>{speed=Number(difficulty.value);modeLabel.textContent=difficulty.options[difficulty.selectedIndex].text.toUpperCase();player=0;objects=[];distance=0;spawn=0;last=performance.now();playing=true;overlay.classList.add('hidden');controls.classList.remove('hidden');overlay.querySelector('h1').textContent='TIYAN ECLIPSE';requestAnimationFrame(step)};
-requestAnimationFrame(step);
+(()=> {
+'use strict';
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
+const scoreEl=document.getElementById('score');
+const overlay=document.getElementById('overlay');
+const titleEl=document.getElementById('title');
+const messageEl=document.getElementById('message');
+const startBtn=document.getElementById('start');
+const controls=document.getElementById('controls');
+const pauseBtn=document.getElementById('pause');
+const difficulty=document.getElementById('difficulty');
+const modeLabel=document.getElementById('modeLabel');
+if(!ctx){messageEl.textContent='Your browser does not support Canvas. Please open this game in an updated browser.';startBtn.disabled=true;return;}
+
+let width=0,height=0,dpr=1,lane=0,objects=[],distance=0,speed=1;
+let state='menu',lastTime=0,spawnTimer=0,stars=[];
+let best=0;
+try{best=Number(localStorage.getItem('tiyanEclipseBest')||0)||0;}catch(_){best=0;}
+
+function resize(){
+ dpr=Math.min(window.devicePixelRatio||1,2);
+ width=window.innerWidth;height=window.innerHeight;
+ canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+ canvas.style.width=width+'px';canvas.style.height=height+'px';
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ stars=Array.from({length:Math.max(50,Math.floor(width*height/9000))},()=>({x:Math.random()*width,y:Math.random()*height,z:Math.random()*.8+.2}));
+ draw();
+}
+function laneX(which,z){
+ const spread=width*.08+width*.36*z;
+ return width/2+which*spread;
+}
+function draw(){
+ ctx.clearRect(0,0,width,height);
+ const bg=ctx.createLinearGradient(0,0,0,height);
+ bg.addColorStop(0,'#05091d');bg.addColorStop(.55,'#171c48');bg.addColorStop(1,'#080b20');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,width,height);
+ for(const star of stars){ctx.globalAlpha=.3+star.z*.6;ctx.fillStyle='#c9d8ff';ctx.fillRect(star.x,star.y,1.3*star.z,1.3*star.z);}
+ ctx.globalAlpha=1;
+ ctx.fillStyle='#222d62';ctx.beginPath();ctx.moveTo(width*.5,height*.25);ctx.lineTo(width*.04,height);ctx.lineTo(width*.96,height);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#738cff88';ctx.lineWidth=2;
+ for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(width*.5,height*.25);ctx.lineTo(width*.5+i*width*.46,height);ctx.stroke();}
+ for(let i=0;i<12;i++){const z=((i/12+distance*.006)%1),y=height*.25+z*z*height*.75;ctx.strokeStyle='#91aaff'+Math.floor(z*100).toString(16).padStart(2,'0');ctx.beginPath();ctx.moveTo(width*.5-z*width*.46,y);ctx.lineTo(width*.5+z*width*.46,y);ctx.stroke();}
+ for(const obj of objects){
+  const z=obj.z,y=height*.25+z*z*height*.75,x=laneX(obj.lane,z),size=12+z*34;
+  ctx.save();ctx.translate(x,y);
+  if(obj.type==='core'){ctx.fillStyle='#65f7ff';ctx.shadowColor='#65f7ff';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(0,-size*.7,size*.28,0,Math.PI*2);ctx.fill();}
+  else{ctx.fillStyle='#ff527c';ctx.shadowColor='#ff275e';ctx.shadowBlur=18;ctx.fillRect(-size*.48,-size*1.6,size*.96,size*1.6);ctx.fillStyle='#ffd1df';ctx.fillRect(-size*.25,-size*1.35,size*.5,size*.15);}
+  ctx.restore();
+ }
+ const px=laneX(lane,1),py=height*.86;
+ ctx.save();ctx.translate(px,py);ctx.fillStyle='#60eaff';ctx.shadowColor='#60eaff';ctx.shadowBlur=22;ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(24,20);ctx.lineTo(0,12);ctx.lineTo(-24,20);ctx.closePath();ctx.fill();ctx.restore();
+ if(state==='running'||state==='paused'){ctx.fillStyle='#ff3e71';ctx.shadowColor='#ff3e71';ctx.shadowBlur=20;ctx.beginPath();ctx.arc(width/2,height*.12+Math.sin(distance*.08)*5,13,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
+}
+function showMenu(kind){
+ overlay.classList.remove('hidden');controls.classList.add('hidden');pauseBtn.classList.add('hidden');
+ if(kind==='over'){titleEl.textContent='RUN ENDED';messageEl.textContent='Distance: '+Math.floor(distance)+' m • Best: '+best+' m';startBtn.textContent='RESTART';}
+ else if(kind==='paused'){titleEl.textContent='PAUSED';messageEl.textContent='Your run is paused. Resume when ready.';startBtn.textContent='RESUME';}
+ else{titleEl.textContent='TIYAN ECLIPSE';messageEl.textContent='Dodge the energy gates, collect star cores and stay ahead of the Eclipse pursuer.';startBtn.textContent='START RUN';}
+}
+function finishRun(){
+ state='over';
+ const result=Math.floor(distance);
+ if(result>best){best=result;try{localStorage.setItem('tiyanEclipseBest',String(best));}catch(_){}}
+ showMenu('over');
+}
+function move(direction){if(state!=='running')return;lane=Math.max(-1,Math.min(1,lane+direction));}
+function startRun(){
+ if(state==='paused'){state='running';overlay.classList.add('hidden');controls.classList.remove('hidden');pauseBtn.classList.remove('hidden');lastTime=performance.now();requestAnimationFrame(frame);return;}
+ speed=Number(difficulty.value)||1;
+ modeLabel.textContent=difficulty.options[difficulty.selectedIndex].text.toUpperCase();
+ lane=0;objects=[];distance=0;spawnTimer=0;scoreEl.textContent='0';
+ state='running';lastTime=performance.now();
+ overlay.classList.add('hidden');controls.classList.remove('hidden');pauseBtn.classList.remove('hidden');
+ requestAnimationFrame(frame);
+}
+function pauseRun(){if(state!=='running')return;state='paused';showMenu('paused');}
+function frame(now){
+ if(state!=='running'){draw();return;}
+ const dt=Math.min(Math.max((now-lastTime)/16.67,0),2.5);lastTime=now;
+ distance+=speed*dt;scoreEl.textContent=String(Math.floor(distance));
+ spawnTimer+=dt;
+ if(spawnTimer>Math.max(22,54/speed)){
+  spawnTimer=0;
+  const obstacleLane=Math.floor(Math.random()*3)-1;
+  objects.push({lane:obstacleLane,z:.08,type:Math.random()<.27?'core':'gate',checked:false});
+ }
+ for(let i=objects.length-1;i>=0;i--){
+  const obj=objects[i];obj.z+=.008*speed*dt;
+  if(!obj.checked&&obj.z>=.91&&obj.z<=1.04&&obj.lane===lane){
+   obj.checked=true;
+   if(obj.type==='core'){distance+=30;objects.splice(i,1);continue;}
+   finishRun();draw();return;
+  }
+ }
+ objects=objects.filter(obj=>obj.z<1.08);
+ draw();
+ requestAnimationFrame(frame);
+}
+document.addEventListener('keydown',event=>{
+ if(['ArrowLeft','ArrowRight','a','A','d','D',' '].includes(event.key))event.preventDefault();
+ if(event.repeat)return;
+ if(event.key==='ArrowLeft'||event.key==='a'||event.key==='A')move(-1);
+ if(event.key==='ArrowRight'||event.key==='d'||event.key==='D')move(1);
+ if(event.key===' '&&state==='running')pauseRun();
+});
+document.getElementById('left').addEventListener('pointerdown',()=>move(-1));
+document.getElementById('right').addEventListener('pointerdown',()=>move(1));
+startBtn.addEventListener('click',startRun);
+pauseBtn.addEventListener('click',pauseRun);
+window.addEventListener('resize',resize);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='running')pauseRun();});
+resize();draw();showMenu('start');
 })();
-</script></body></html>
+</script>
+</body>
+</html>
