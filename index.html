@@ -21,8 +21,36 @@
 <button id="pause" class="hidden">Ⅱ PAUSE</button><div id="logToast" class="hidden"></div><div id="pilotLine"></div><div id="bossName"></div><div id="bossLine"></div><div id="boss"><div id="bossFill"></div></div>
 <div id="touch" class="hidden"><div class="pad"><button class="touchBtn" id="left">‹</button><button class="touchBtn" id="right">›</button></div><div class="pad"><button class="touchBtn" id="fire">✦ FIRE</button><button class="touchBtn" id="boost">⚡ BOOST</button></div></div>
 <div id="overlay" class="panelWrap"><main class="panel" id="panel"></main></div>
+<script>
+window.addEventListener('error', function(event) {
+ const message = event.message || 'Unknown startup error';
+ const panel = document.createElement('div');
+ panel.style.cssText = 'position:fixed;z-index:99999;inset:0;background:#050817;color:#fff;display:grid;place-items:center;padding:24px;font:15px system-ui;text-align:center';
+ panel.innerHTML = '<div><h2>TIYAN ECLIPSE could not start</h2><p style="color:#b9c8e8"></p><button style="padding:12px 20px;border-radius:10px" onclick="location.reload()">RELOAD</button></div>';
+ panel.querySelector('p').textContent = message;
+ document.body.appendChild(panel);
+});
+window.addEventListener('unhandledrejection', function(event) {
+ const panel = document.createElement('div');
+ panel.style.cssText = 'position:fixed;z-index:99999;inset:0;background:#050817;color:#fff;display:grid;place-items:center;padding:24px;font:15px system-ui;text-align:center';
+ panel.innerHTML = '<div><h2>TIYAN ECLIPSE startup error</h2><p style="color:#b9c8e8"></p><button style="padding:12px 20px;border-radius:10px" onclick="location.reload()">RELOAD</button></div>';
+ panel.querySelector('p').textContent = String(event.reason?.message || event.reason || 'Startup error');
+ document.body.appendChild(panel);
+});
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+let THREE;
+try {
+ THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (primaryError) {
+ try {
+  THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+ } catch (fallbackError) {
+  const message = '3D library load failed. Internet connection or CDN access may be blocked. Reload after connecting to the internet.';
+  document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#050817;color:#fff;font:16px system-ui;padding:24px;text-align:center"><section><h2>TIYAN ECLIPSE</h2><p>' + message + '</p><button onclick="location.reload()" style="padding:12px 20px;border-radius:10px">RETRY</button></section></main>';
+  throw fallbackError;
+ }
+}
 import { Guardian, GUARDIANS, GuardianState } from './guardianStateMachine.js';
 const $=id=>document.getElementById(id),canvas=$('world'),panel=$('panel'),overlay=$('overlay'),touch=$('touch'),pauseBtn=$('pause'),bossUI=$('boss');
 let renderer,scene,camera,clock,ship,pilot,stars=[],road=[],objects=[],particles=[],lasers=[],laserPool=[],particlePool=[],boss=null,level=1,score=0,runCoins=0,travel=0,target=1000,lane=0,state='menu',spawn=0,shield=0,boost=0,boostCD=0,flash=0;
