@@ -162,8 +162,9 @@ func _build_ui() -> void:
 
 func _build_upgrade_panel(root: Control) -> void:
 	upgrade_panel = PanelContainer.new()
-	upgrade_panel.position = Vector2(330, 150)
-	upgrade_panel.size = Vector2(620, 390)
+	upgrade_panel.set_anchors_preset(Control.PRESET_CENTER)
+	upgrade_panel.position = Vector2(-180, -175)
+	upgrade_panel.size = Vector2(360, 350)
 	upgrade_panel.visible = false
 	root.add_child(upgrade_panel)
 	var box := VBoxContainer.new()
@@ -195,6 +196,8 @@ func _build_upgrade_panel(root: Control) -> void:
 
 func _toggle_upgrades() -> void:
 	upgrade_panel.visible = not upgrade_panel.visible
+	if is_instance_valid(player):
+		player.set_physics_process(not upgrade_panel.visible and not game_over)
 	_update_upgrade_text()
 
 func _update_upgrade_text() -> void:
@@ -270,6 +273,9 @@ func _on_object_body_entered(body: Node3D, item: Area3D) -> void:
 		_play_sfx(120.0, 0.2)
 	item.queue_free()
 	objects.erase(item)
+	_update_hud()
+	_update_upgrade_text()
+	_save_game()
 	if health <= 0:
 		_end_run()
 
@@ -361,8 +367,10 @@ func _boss_escape() -> void:
 		boss_active = false
 		boss_node.queue_free()
 		boss_node = null
-		health = maxi(10, health - 20)
+		health = maxi(0, health - 20)
 		message_label.text = "GUARDIAN ESCAPED // HULL -20"
+		_update_hud()
+		_save_game()
 		if health <= 0:
 			_end_run()
 
@@ -409,6 +417,8 @@ func _update_hud() -> void:
 func _complete_campaign() -> void:
 	campaign_complete = true
 	game_over = true
+	if is_instance_valid(player):
+		player.set_physics_process(false)
 	_save_game()
 	message_label.text = "ECLIPSE CAMPAIGN COMPLETE // ALL 4 GUARDIANS CLEARED"
 	_play_sfx(1100.0, 0.6)
@@ -416,6 +426,8 @@ func _complete_campaign() -> void:
 
 func _end_run() -> void:
 	game_over = true
+	if is_instance_valid(player):
+		player.set_physics_process(false)
 	_save_game()
 	message_label.text = "SHIP DISABLED // RUN OVER"
 	_show_end_button("RESTART RUN")
@@ -423,8 +435,9 @@ func _end_run() -> void:
 func _show_end_button(caption: String) -> void:
 	var restart := Button.new()
 	restart.text = caption + "  //  PLAY AGAIN"
-	restart.position = Vector2(420, 420)
-	restart.size = Vector2(360, 64)
+	restart.set_anchors_preset(Control.PRESET_CENTER)
+	restart.position = Vector2(-180, 175)
+	restart.size = Vector2(360, 58)
 	restart.pressed.connect(func(): get_tree().reload_current_scene())
 	ui_layer.add_child(restart)
 
@@ -432,11 +445,10 @@ func _save_game() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("pilot", "credits", credits)
 	cfg.set_value("pilot", "minerals", minerals)
-	cfg.set_value("pilot", "best_sector", sector)
+	cfg.set_value("pilot", "best_sector", maxi(int(cfg.get_value("pilot", "best_sector", 1)), sector))
 	cfg.set_value("pilot", "max_health", max_health)
 	cfg.set_value("pilot", "laser_level", laser_level)
 	cfg.set_value("pilot", "boost_level", boost_level)
-	cfg.set_value("pilot", "guardians", boss_count)
 	cfg.save(SAVE_PATH)
 
 func _load_save() -> void:
@@ -448,7 +460,7 @@ func _load_save() -> void:
 		health = max_health
 		laser_level = int(cfg.get_value("pilot", "laser_level", 1))
 		boost_level = int(cfg.get_value("pilot", "boost_level", 1))
-		boss_count = int(cfg.get_value("pilot", "guardians", 0))
+		boss_count = 0
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED:
