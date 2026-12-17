@@ -71,7 +71,7 @@ function makeDrone(){let g=new THREE.Group(),body=mesh(new THREE.OctahedronGeome
 function spawnObj(type,laneNum){let o;if(type==='core'||type==='coin'){o=mesh(new THREE.OctahedronGeometry(.32,1),mat(type==='core'?0x49f4ff:0xffd76b,.45,.18,1.2),scene);o.userData.spin=2}else if(type==='shield'){o=mesh(new THREE.TorusGeometry(.42,.07,8,20),mat(0x5deaff,.4,.2,1),scene);o.userData.spin=1.3}else if(type==='orb'){o=makeDrone();scene.add(o)}else{o=makeRock();scene.add(o)}o.position.set(laneNum*3.4, type==='gate'?-.9:0,-72);o.userData={...(o.userData||{}),kind:type,lane:laneNum};objects.push(o)}
 function bossMake(){let g=new THREE.Group(),purple=mat(0x602c9a,.7,.24,.55),red=mat(0xff3d78,.35,.2,1.2);mesh(new THREE.IcosahedronGeometry(2.1,1),purple,g);for(let s of [-1,1]){let wing=mesh(new THREE.ConeGeometry(.85,3,4),purple,g,s*2.1,.1,0);wing.rotation.z=s*-Math.PI/2;mesh(new THREE.SphereGeometry(.3,16,12),red,g,s*.6,.3,1.55)}mesh(new THREE.BoxGeometry(1.05,.16,.18),red,g,0,.25,1.85);g.position.set(0,2,-45);scene.add(g);return g}
 function clearWorld(){for(let o of objects)scene.remove(o);objects=[];particles.forEach(p=>scene.remove(p));particles=[];lasers.forEach(p=>scene.remove(p));lasers=[];if(boss){scene.remove(boss.mesh);boss=null}}
-function menu(){state='menu';touch.classList.add('hidden');pauseBtn.classList.add('hidden');bossUI.style.display='none';show('<div class="eyebrow">FULL 3D SPACE SURVIVAL</div><div class="logo">TIYAN <span>ECLIPSE</span></div><p>Your pilot is ready. Fly through a 3D star corridor, dodge hostile drones, collect energy and defeat the Eclipse guardians.</p><div class="grid"><div class="stat"><b>'+save.unlocked+'/20</b><small>LEVELS UNLOCKED</small></div><div class="stat"><b>'+save.coins+'</b><small>STAR COINS</small></div><div class="stat"><b>'+save.best+'</b><small>BEST SCORE</small></div><div class="stat"><b>3D</b><small>THIRD-PERSON FLIGHT</small></div></div><button class="btn" id="play">▶ START 3D CAMPAIGN</button><button class="btn secondary" id="levels">LEVEL SELECT</button><button class="btn secondary" id="shop">★ PILOT HANGAR</button><p class="muted">Move: ← → / A-D or swipe • X: fire • Space: boost • P: pause<br>Mobile: arrow controls, FIRE and BOOST</p>');$('play').onclick=()=>startLevel(save.unlocked);$('levels').onclick=levelSelect;$('shop').onclick=shop;updateHud()}
+function menu(){state='menu';touch.classList.add('hidden');pauseBtn.classList.add('hidden');bossUI.style.display='none';show('<div class="eyebrow">FULL 3D SPACE SURVIVAL</div><div class="logo">TIYAN <span>ECLIPSE</span></div><p>Your pilot is ready. Fly through a 3D star corridor, dodge hostile drones, collect energy and defeat the Eclipse guardians.</p><div class="grid"><div class="stat"><b>'+save.unlocked+'/20</b><small>LEVELS UNLOCKED</small></div><div class="stat"><b>'+save.coins+'</b><small>STAR COINS</small></div><div class="stat"><b>'+save.best+'</b><small>BEST SCORE</small></div><div class="stat"><b>3D</b><small>THIRD-PERSON FLIGHT</small></div></div><button class="btn" id="play">▶ START 3D CAMPAIGN</button><button class="btn" id="planet">🌍 PLANET SURVIVAL</button><button class="btn secondary" id="levels">LEVEL SELECT</button><button class="btn secondary" id="shop">★ PILOT HANGAR</button><p class="muted">Move: ← → / A-D or swipe • X: fire • Space: boost • P: pause<br>Mobile: arrow controls, FIRE and BOOST</p>');$('play').onclick=()=>startLevel(save.unlocked);$('planet').onclick=startPlanet;$('levels').onclick=levelSelect;$('shop').onclick=shop;updateHud()}
 function show(html){panel.innerHTML=html;overlay.classList.remove('hidden')}function hide(){overlay.classList.add('hidden')}
 function updateHud(){$('lv').textContent=level;$('sc').textContent=Math.floor(score);$('coins').textContent=save.coins+runCoins}
 function levelSelect(){let rows='';for(let i=1;i<=20;i++)rows+='<div class="row"><span>SECTOR '+String(i).padStart(2,'0')+(i%5===0?' • GUARDIAN':'')+'</span><button class="btn '+(i<=save.unlocked?'':'ghost')+'" style="min-width:82px;padding:7px" data-l="'+i+'" '+(i>save.unlocked?'disabled':'')+'>'+(i<=save.unlocked?'PLAY':'LOCKED')+'</button></div>';show('<div class="eyebrow">STAR MAP</div><h2>SELECT SECTOR</h2>'+rows+'<button class="btn secondary" id="back">BACK</button>');panel.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>startLevel(+b.dataset.l));$('back').onclick=menu}
@@ -86,7 +86,7 @@ function burst(pos,color){for(let i=0;i<12;i++){let p=mesh(new THREE.SphereGeome
 function collect(o){let k=o.userData.kind;if(k==='core'){runCoins+=5;score+=40}else if(k==='coin'){runCoins+=10;score+=20}else if(k==='shield')shield=Math.max(shield,4);burst(o.position, k==='coin'?0xffd76b:0x55efff)}
 function finishRun(won){state=won?'complete':'over';save.coins+=runCoins;save.best=Math.max(save.best,Math.floor(score));if(won)save.unlocked=Math.max(save.unlocked,Math.min(20,level+1));persist();touch.classList.add('hidden');pauseBtn.classList.add('hidden');bossUI.style.display='none';if(won){let bonus=50+level*10;save.coins+=bonus;persist();show('<div class="eyebrow">SECTOR CLEARED</div><h2>GUARDIAN DEFEATED!</h2><p>Sector '+level+' secured. Reward bonus: '+bonus+' coins.</p><div class="grid"><div class="stat"><b>'+Math.floor(score)+'</b><small>SCORE</small></div><div class="stat"><b>'+save.coins+'</b><small>TOTAL COINS</small></div></div><button class="btn" id="next">'+(level===20?'FINISH CAMPAIGN':'NEXT SECTOR ▶')+'</button><button class="btn secondary" id="home">MAIN MENU</button>');$('next').onclick=()=>level===20?menu():startLevel(level+1);$('home').onclick=menu}else show('<div class="eyebrow">SHIP SIGNAL LOST</div><h2>MISSION FAILED</h2><p>Distance '+Math.floor(travel)+' • Sector '+level+'</p><div class="grid"><div class="stat"><b>'+Math.floor(score)+'</b><small>SCORE</small></div><div class="stat"><b>'+runCoins+'</b><small>COINS EARNED</small></div></div><button class="btn" id="retry">RETRY</button><button class="btn secondary" id="home">MAIN MENU</button>');if(!won){$('retry').onclick=()=>startLevel(level);$('home').onclick=menu}updateHud()}
 function hit(){if(shield>0){shield=0;burst(ship.position,0x52eaff);return}finishRun(false)}
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(state==='running')update(dt);if(ship){ship.position.x+=(lane*3.4-ship.position.x)*Math.min(1,dt*7);ship.rotation.z+=( -lane*.12-ship.rotation.z)*Math.min(1,dt*5);pilot.rotation.z=Math.sin(performance.now()*.004)*.035;camera.position.x+=(ship.position.x*.18-camera.position.x)*dt*2;camera.lookAt(ship.position.x*.12,0,-8)}renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(state==='running')update(dt);else if(state==='planet')updatePlanet(dt);if(ship){ship.position.x+=(lane*3.4-ship.position.x)*Math.min(1,dt*7);ship.rotation.z+=( -lane*.12-ship.rotation.z)*Math.min(1,dt*5);pilot.rotation.z=Math.sin(performance.now()*.004)*.035;camera.position.x+=(ship.position.x*.18-camera.position.x)*dt*2;camera.lookAt(ship.position.x*.12,0,-8)}renderer.render(scene,camera)}
 function update(dt){let speed=(23+level*.65)*(boost>0?1.3:1);travel+=speed*dt;score+=dt*60*(boost>0?1.4:1);shield=Math.max(0,shield-dt);boost=Math.max(0,boost-dt);boostCD=Math.max(0,boostCD-dt);spawn+=dt*60;
  road.forEach(r=>{r.position.z+=speed*dt;if(r.position.z>8)r.position.z-=176});
  stars.forEach(s=>{let a=s.geometry.attributes.position;for(let i=0;i<a.count;i++){let z=a.getZ(i)+speed*dt*1.6;if(z>12)z=-160;a.setZ(i,z)}a.needsUpdate=true});
@@ -101,7 +101,62 @@ function update(dt){let speed=(23+level*.65)*(boost>0?1.3:1);travel+=speed*dt;sc
  if(travel>=target&&!boss){finishRun(true);return}
  updateHud()}
 $('left').onclick=()=>move(-1);$('right').onclick=()=>move(1);$('boost').onclick=useBoost;$('fire').onclick=fire;pauseBtn.onclick=pause;
-document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','a','A','d','D',' ','p','P','x','X'].includes(e.key))e.preventDefault();if(e.repeat)return;if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')move(-1);if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')move(1);if(e.key===' ')useBoost();if(e.key==='x'||e.key==='X')fire();if((e.key==='p'||e.key==='P')&&state==='running')pause()});
+document.addEventListener('keydown',e=>{if(state==='planet'){if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','a','A','d','D','w','W','s','S'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')planetKeys.left=true;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')planetKeys.right=true;if(e.key==='ArrowUp'||e.key==='w'||e.key==='W')planetKeys.forward=true;if(e.key==='ArrowDown'||e.key==='s'||e.key==='S')planetKeys.back=true;if(e.key==='e'||e.key==='E')collectPlanetResource();if(e.key==='b'||e.key==='B')buildPlanetBase();return}if(['ArrowLeft','ArrowRight','a','A','d','D',' ','p','P','x','X'].includes(e.key))e.preventDefault();if(e.repeat)return;if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')move(-1);if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')move(1);if(e.key===' ')useBoost();if(e.key==='x'||e.key==='X')fire();if((e.key==='p'||e.key==='P')&&state==='running')pause()});
+
+let planetPlayer=null,planetKeys={},planetNodes=[],planetMinerals=0,planetBase=null,planetHud=null,planetBuilt=false;
+function startPlanet(){
+ clearWorld();state='planet';level=1;planetMinerals=0;planetBuilt=false;planetNodes=[];
+ overlay.classList.add('hidden');touch.classList.add('hidden');pauseBtn.classList.add('hidden');bossUI.style.display='none';
+ scene.background=new THREE.Color(0x8ba5bd);scene.fog=new THREE.Fog(0x8ba5bd,.025,95);
+ camera.fov=62;camera.updateProjectionMatrix();
+ const ground=mesh(new THREE.PlaneGeometry(220,220,1,1),mat(0x66765b,.05,.95),scene,0,-1.5,-20);ground.rotation.x=-Math.PI/2;
+ const horizon=new THREE.HemisphereLight(0xd9efff,0x34412d,2.3);scene.add(horizon);
+ const sun=new THREE.DirectionalLight(0xffe6c2,2.4);sun.position.set(-20,35,15);scene.add(sun);
+ const skyball=mesh(new THREE.SphereGeometry(7,20,16),mat(0x9b79c9,.1,.7,.35),scene,25,24,-75);
+ for(let i=0;i<65;i++){let x=(Math.random()-.5)*95,z=-Math.random()*115-5;let rock=mesh(new THREE.DodecahedronGeometry(1+Math.random()*2,0),mat(i%3?0x58685b:0x7d6b69,.05,.95),scene,x,-.3,z);rock.scale.y=.45+Math.random()*.8}
+ for(let i=0;i<24;i++){let x=(Math.random()-.5)*75,z=-8-Math.random()*95;let trunk=mesh(new THREE.CylinderGeometry(.18,.35,2.2,7),mat(0x514b63,.05,.9),scene,x,-.35,z);let crown=mesh(new THREE.ConeGeometry(1.35,3.1,7),mat(0x547d78,.05,.8,.1),scene,x,.95,z);crown.rotation.z=(Math.random()-.5)*.3}
+ planetPlayer=makePilot(scene);planetPlayer.position.set(0,-.85,3);planetPlayer.rotation.y=Math.PI;
+ for(let i=0;i<22;i++){let x=(Math.random()-.5)*60,z=-7-Math.random()*85;let node=mesh(new THREE.OctahedronGeometry(.42+Math.random()*.25,1),mat(0x4af0df,.35,.2,1.2),scene,x,-.15,z);node.userData.resource=true;planetNodes.push(node)}
+ camera.position.set(0,5,11);camera.lookAt(0,0,-5);
+ if(planetHud)planetHud.remove();
+ planetHud=document.createElement('div');planetHud.id='planetHud';planetHud.style.cssText='position:fixed;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;flex-wrap:wrap;z-index:5';
+ planetHud.innerHTML='<div class="chip" id="planetCount">MINERALS 0 / 30</div><button class="btn" id="collectPlanet" style="min-width:90px">COLLECT</button><button class="btn secondary" id="buildPlanet" style="min-width:90px">BUILD BASE</button><button class="btn ghost" id="exitPlanet" style="min-width:75px">EXIT</button>';
+ document.body.appendChild(planetHud);
+ $('collectPlanet').onclick=collectPlanetResource;$('buildPlanet').onclick=buildPlanetBase;$('exitPlanet').onclick=()=>{planetHud.remove();planetHud=null;scene.background=new THREE.Color(0x030817);scene.fog=new THREE.FogExp2(0x080e2b,.012);menu()};
+ $('planetCount').textContent='MINERALS 0 / 30';
+}
+function collectPlanetResource(){
+ if(state!=='planet'||!planetPlayer)return;
+ let nearest=null,dist=3.2;
+ for(const n of planetNodes){if(!n.visible)continue;let d=n.position.distanceTo(planetPlayer.position);if(d<dist){nearest=n;dist=d}}
+ if(nearest){nearest.visible=false;planetMinerals+=5;$('planetCount').textContent='MINERALS '+planetMinerals+' / 30';$('collectPlanet').textContent='COLLECTED +5';setTimeout(()=>{if($('collectPlanet'))$('collectPlanet').textContent='COLLECT'},650)}
+}
+function buildPlanetBase(){
+ if(state!=='planet'||planetBuilt)return;
+ if(planetMinerals<30){$('buildPlanet').textContent='NEED 30';setTimeout(()=>{if($('buildPlanet'))$('buildPlanet').textContent='BUILD BASE'},800);return}
+ planetMinerals-=30;planetBuilt=true;let x=planetPlayer.position.x,z=planetPlayer.position.z-3;
+ planetBase=new THREE.Group();scene.add(planetBase);
+ mesh(new THREE.BoxGeometry(4,.18,4),mat(0x526c85,.45,.4),planetBase,0,-.7,0);
+ mesh(new THREE.BoxGeometry(3.4,1.8,3.4),mat(0x293e5d,.55,.35),planetBase,0,.2,0);
+ mesh(new THREE.ConeGeometry(2.5,1.25,4),mat(0x4d6688,.5,.4),planetBase,0,1.7,0).rotation.y=Math.PI/4;
+ mesh(new THREE.BoxGeometry(.8,1.2,.12),mat(0x55dce8,.3,.2,1),planetBase,0,-.05,1.72);
+ planetBase.position.set(x,-.1,z);
+ $('planetCount').textContent='MINERALS '+planetMinerals+' / 30 • BASE BUILT';
+ $('buildPlanet').textContent='BASE BUILT';
+}
+function updatePlanet(dt){
+ if(!planetPlayer)return;
+ const speed=8;
+ let dx=(planetKeys.right?1:0)-(planetKeys.left?1:0),dz=(planetKeys.back?1:0)-(planetKeys.forward?1:0);
+ let v=new THREE.Vector3(dx,0,dz);if(v.lengthSq()>0){v.normalize();planetPlayer.position.x+=v.x*speed*dt;planetPlayer.position.z+=v.z*speed*dt;planetPlayer.rotation.y=Math.atan2(v.x,v.z)}
+ planetPlayer.position.x=clamp(planetPlayer.position.x,-42,42);planetPlayer.position.z=clamp(planetPlayer.position.z,-105,10);
+ camera.position.x+=(planetPlayer.position.x-camera.position.x)*dt*3;
+ camera.position.z+=(planetPlayer.position.z+10-camera.position.z)*dt*3;
+ camera.lookAt(planetPlayer.position.x,0,planetPlayer.position.z-5);
+ for(const n of planetNodes)if(n.visible)n.rotation.y+=dt*1.5;
+}
+
+document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')planetKeys.left=false;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')planetKeys.right=false;if(e.key==='ArrowUp'||e.key==='w'||e.key==='W')planetKeys.forward=false;if(e.key==='ArrowDown'||e.key==='s'||e.key==='S')planetKeys.back=false});
 let sx=null;canvas.addEventListener('pointerdown',e=>sx=e.clientX);canvas.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>25)move(e.clientX<sx?-1:1);sx=null});document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='running')pause()});
 init3D();pilot=ship.children.find(x=>x.type==='Group');menu();
 </script></body></html>
