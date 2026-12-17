@@ -36,3 +36,7 @@ https://projectmy929-commits.github.io/TIYAN-ECLIPSE/
 - The pilot is a procedural in-game 3D character, not a photorealistic scan of the developer.
 - Playgama Bridge integration, archive qualification and catalog publishing are not yet complete.
 - Browser compatibility and real-device gameplay testing are still required before calling this release production-ready.
+
+
+## Native Android game project (Godot)
+A separate Godot 4 project is now available in the `godot/` folder. Open that folder in Godot Editor to run the first native 3D prototype. See `godot/README_ANDROID.md` for setup and Android export notes. This is an early playable-slice foundation, not a finished APK; Android export and device testing are still pending.
