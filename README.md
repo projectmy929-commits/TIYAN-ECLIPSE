@@ -14,7 +14,9 @@ https://projectmy929-commits.github.io/TIYAN-ECLIPSE/
 - Guardian encounters every fifth sector
 - Three-lane movement, hostile drones and asteroids
 - Collectible energy cores, coins and shield pickups
-- Temporary ion boost and upgrade hangar
+- Temporary ion boost and upgrade hangar, including shield, magnet, boost and laser-power upgrades
+- Planet Survival mineral and base progress saved locally
+- Automated Guardian state-machine regression tests in GitHub Actions
 - Level select and campaign unlock progression
 - Local browser save for unlocked sectors, coins, best score and upgrades
 - Keyboard, touch buttons and swipe controls
