@@ -1,0 +1,8 @@
+{
+  "name": "tiyan-eclipse",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/guardianStateMachine.test.mjs"
+  }
+}
