@@ -24,6 +24,7 @@ test('Cooldown exposes the 1.5x weakness window', () => {
   const guardian = new Guardian({ hp: 100, pattern: 'ring' });
   guardian.update(0.8, true);
   guardian.update(1.1, true);
+  guardian.update(0.8, true);
   assert.equal(guardian.state, GuardianState.COOLDOWN);
   assert.equal(guardian.takeDamage(10), 15);
   assert.equal(guardian.hp, 85);
