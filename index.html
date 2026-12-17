@@ -120,9 +120,9 @@ function startPlanet(){
  camera.position.set(0,5,11);camera.lookAt(0,0,-5);
  if(planetHud)planetHud.remove();
  planetHud=document.createElement('div');planetHud.id='planetHud';planetHud.style.cssText='position:fixed;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;flex-wrap:wrap;z-index:5';
- planetHud.innerHTML='<div class="chip" id="planetCount">MINERALS 0 / 30</div><button class="btn" id="collectPlanet" style="min-width:90px">COLLECT</button><button class="btn secondary" id="buildPlanet" style="min-width:90px">BUILD BASE</button><button class="btn ghost" id="exitPlanet" style="min-width:75px">EXIT</button>';
+ planetHud.innerHTML='<div class="chip" id="planetCount">MINERALS 0 / 30</div><div style="display:flex;gap:4px"><button class="touchBtn" id="pLeft">←</button><button class="touchBtn" id="pForward">↑</button><button class="touchBtn" id="pBack">↓</button><button class="touchBtn" id="pRight">→</button></div><button class="btn" id="collectPlanet" style="min-width:90px">COLLECT</button><button class="btn secondary" id="buildPlanet" style="min-width:90px">BUILD BASE</button><button class="btn ghost" id="exitPlanet" style="min-width:75px">EXIT</button>';
  document.body.appendChild(planetHud);
- $('collectPlanet').onclick=collectPlanetResource;$('buildPlanet').onclick=buildPlanetBase;$('exitPlanet').onclick=()=>{planetHud.remove();planetHud=null;if(planetGroup)scene.remove(planetGroup);planetGroup=null;planetPlayer=null;scene.background=new THREE.Color(0x030817);scene.fog=new THREE.FogExp2(0x080e2b,.012);menu()};
+ $('collectPlanet').onclick=collectPlanetResource;$('buildPlanet').onclick=buildPlanetBase;[['pLeft','left'],['pRight','right'],['pForward','forward'],['pBack','back']].forEach(([id,key])=>{let el=$(id);el.style.touchAction='none';el.onpointerdown=e=>{e.preventDefault();planetKeys[key]=true};el.onpointerup=el.onpointercancel=el.onpointerleave=()=>planetKeys[key]=false});$('exitPlanet').onclick=()=>{planetHud.remove();planetHud=null;if(planetGroup)scene.remove(planetGroup);planetGroup=null;planetPlayer=null;scene.background=new THREE.Color(0x030817);scene.fog=new THREE.FogExp2(0x080e2b,.012);menu()};
  $('planetCount').textContent='MINERALS 0 / 30';
 }
 function collectPlanetResource(){
