@@ -56,7 +56,7 @@ SKIP उपलब्ध है; पहली बार पूरा होने
 ## Lobby, Loadout और Settings
 - Lobby: Pioneer rank, current sector, coins और local minerals; DEPLOY, PLANET SURVIVAL, LOADOUT, SECTORS, DATA LOGS, SETTINGS और WATCH INTRO।
 - PILOT / SUIT: Shield Armor upgrade और Core Magnet/Scanner upgrade; Eclipse Pulse slot अभी concept/coming soon।
-- STARSHIP: Boost/Thruster upgrade; laser damage और hull upgrade slots अभी उपलब्ध नहीं।
+- STARSHIP: Boost/Thruster upgrade और Laser Power upgrade (तीन स्तर; प्रति स्तर +4 damage)। Hull upgrade अभी अलग से उपलब्ध नहीं।
 - Settings: Performance (1.0x pixel ratio) और Balanced (device pixel ratio cap 1.5) render options। Audio settings अभी उपलब्ध नहीं।
 - Sector map: 1–20; Guardian sectors के नाम स्पष्ट दिखते हैं।
 
@@ -64,7 +64,15 @@ SKIP उपलब्ध है; पहली बार पूरा होने
 Sector 4, 9, 14 और 19 पर क्रमशः चार रेडियो/रिसर्च/खंडहर/Core logs unlock होते हैं। HUD toast गेमप्ले रोके बिना दिखाई देता है। DATA LOGS archive में unlocked entries फिर पढ़ी जा सकती हैं। Unlock state browser localStorage save में रहती है।
 
 ## Implementation status (current web prototype)
-- Implemented in current web build: text-led intro with skip/replay, lobby navigation, two Loadout tabs, available coin upgrades, graphics scale controls, named Guardian sector map, four persistent Data Log unlocks.
+- Implemented in current web build: text-led intro with skip/replay, lobby navigation, two Loadout tabs, coin upgrades (shield, magnet, boost, laser), graphics scale controls, named Guardian sector map, four persistent Data Log unlocks, persistent Planet Survival minerals/base.
 - Partial/UI-only: Pilot and ship presentation reuses existing 3D scene; there are no dedicated 3D loadout turntables or equipable weapon/armor models.
-- Not implemented: cinematic rendered video, voice acting, real audio settings, Eclipse Pulse, laser-power upgrade, independent hull upgrade, fully animated unique Guardian models/arenas.
+- Not implemented: cinematic rendered video, voice acting, real audio settings, Eclipse Pulse, independent hull upgrade, fully animated unique Guardian models/arenas.
 - Validation performed: JavaScript module syntax check. Real browser, Android device, touch usability, and FPS/RAM profiling remain unverified.
+
+
+## Regression tests and recent progression update
+- `tests/guardianStateMachine.test.mjs` covers IDLE range gating, one attack callback per cycle, cooldown weakness multiplier, defeated-state damage lockout, and invalid damage.
+- `.github/workflows/guardian-tests.yml` runs the Guardian tests on pushes and pull requests using Node.js 20.
+- Planet Survival mineral count and base-built flag are stored in the existing local save. A built base is reconstructed when Planet Survival is entered again.
+- Laser upgrade is purchased with coins (maximum level 3); each level adds 4 damage to each laser hit. Existing saves migrate with laser level 0.
+- CI execution is pending after workflow creation; no real Android device/FPS test is claimed.
