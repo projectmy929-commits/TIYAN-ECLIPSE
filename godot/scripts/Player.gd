@@ -1,6 +1,8 @@
 extends CharacterBody3D
 class_name TiyanPlayer
 
+signal laser_fired(laser: Area3D)
+
 @export var move_speed: float = 10.0
 @export var lane_limit: float = 8.0
 @export var fire_interval: float = 0.28
@@ -53,22 +55,32 @@ func _physics_process(delta: float) -> void:
 		fire_laser()
 
 func fire_laser() -> void:
-	var laser := MeshInstance3D.new()
+	var laser := Area3D.new()
+	laser.collision_layer = 2
+	laser.collision_mask = 4
 	var laser_mesh := CylinderMesh.new()
 	laser_mesh.top_radius = 0.08
 	laser_mesh.bottom_radius = 0.08
 	laser_mesh.height = 1.8
-	laser.mesh = laser_mesh
-	laser.rotation_degrees.x = 90
-	laser.position = global_position + Vector3(0, 0, -1.8)
+	var visual := MeshInstance3D.new()
+	visual.mesh = laser_mesh
+	visual.rotation_degrees.x = 90
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.2, 0.95, 1.0)
 	material.emission_enabled = true
 	material.emission = Color(0.1, 0.8, 1.0)
-	laser.material_override = material
+	visual.material_override = material
+	laser.add_child(visual)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 0.35
+	collision.shape = shape
+	laser.add_child(collision)
+	laser.position = global_position + Vector3(0, 0, -1.8)
 	get_tree().current_scene.add_child(laser)
+	laser_fired.emit(laser)
 	var tween := create_tween()
-	tween.tween_property(laser, "position:z", laser.position.z - 65.0, 0.55)
+	tween.tween_property(laser, "position:z", laser.position.z - 70.0, 0.65)
 	tween.tween_callback(laser.queue_free)
 
 func activate_boost() -> void:
