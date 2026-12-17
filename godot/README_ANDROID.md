@@ -17,7 +17,14 @@ This Godot 4 project is separate from the GitHub Pages browser build.
 3. Press F6 or F5 to run.
 
 ## Android APK
-Install matching Godot export templates and Android build prerequisites, then use Project > Export > Android. This repository does not yet contain a signed APK. A release APK requires an Android export build and signing configuration.
+An Android export preset is included at `godot/export_presets.cfg`:
+- Package ID: `com.projectmy929.tiyaneclipse`
+- Architecture: ARM64 (64-bit Android phones)
+- Build type in CI: debug APK
+
+GitHub Actions workflow: `.github/workflows/android-apk.yml`. It installs Java 17, Android SDK packages and matching Godot export templates, then uploads the APK as a 14-day workflow artifact when the build succeeds. Open the repository's **Actions** tab, select **Build TIYAN ECLIPSE Android APK**, and download the artifact named `TIYAN-ECLIPSE-Android-debug`.
+
+A debug APK is for testing, not Play Store release. A release build needs a private signing key and release configuration; do not put signing passwords or private keys in source files.
 
 ## Remaining QA
-The GitHub Actions headless startup test checks that the project launches, but does not replace hands-on Android device testing. Touch layout, boss hit detection, sound output and performance must still be verified on a real phone. Placeholder 3D meshes are still in use; final character rigs and polished effects are not included.
+The Godot headless startup test checks that the project imports and launches, but does not replace hands-on Android device testing. Touch layout, sound output, performance and screen scaling still need to be checked on a real phone. Placeholder 3D meshes are still in use; final character rigs and polished effects are not included. The native project currently implements 20 sectors, not 421 levels.
