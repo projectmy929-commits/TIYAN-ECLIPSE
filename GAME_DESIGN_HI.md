@@ -44,3 +44,27 @@ Implementation: `guardianStateMachine.js` — reusable Web module. Attack callba
 
 ## वर्तमान prototype की सीमा
 यह design target है, पूर्ण production game नहीं। मौजूदा build में campaign और Planet Survival prototype मौजूद हैं; अलग Guardian visuals, पूर्ण attack animations, voice acting, विस्तृत open world और real-device performance validation अभी बाकी हैं।
+
+
+## Cinematic intro — SIGNAL FROM ECLIPSE
+First deployment पर लगभग 16 सेकंड का तीन-दृश्य intro:
+1. 00:00–00:05 — Great Eclipse, बंद Tiyan Sector और पुराना खतरा।
+2. 00:05–00:11 — Pilot ship की entry और चार Guardians के hostile signatures।
+3. 00:11–00:16 — Planet landing का narrative handover और Pilot का हिंदी संवाद।
+SKIP उपलब्ध है; पहली बार पूरा होने या skip होने पर intro-seen flag localStorage में रखा जाता है। Lobby से WATCH INTRO द्वारा दोबारा देखा जा सकता है। यह अभी text-led cinematic sequence है, rendered cutscene/voice-over नहीं।
+
+## Lobby, Loadout और Settings
+- Lobby: Pioneer rank, current sector, coins और local minerals; DEPLOY, PLANET SURVIVAL, LOADOUT, SECTORS, DATA LOGS, SETTINGS और WATCH INTRO।
+- PILOT / SUIT: Shield Armor upgrade और Core Magnet/Scanner upgrade; Eclipse Pulse slot अभी concept/coming soon।
+- STARSHIP: Boost/Thruster upgrade; laser damage और hull upgrade slots अभी उपलब्ध नहीं।
+- Settings: Performance (1.0x pixel ratio) और Balanced (device pixel ratio cap 1.5) render options। Audio settings अभी उपलब्ध नहीं।
+- Sector map: 1–20; Guardian sectors के नाम स्पष्ट दिखते हैं।
+
+## Story Data Logs
+Sector 4, 9, 14 और 19 पर क्रमशः चार रेडियो/रिसर्च/खंडहर/Core logs unlock होते हैं। HUD toast गेमप्ले रोके बिना दिखाई देता है। DATA LOGS archive में unlocked entries फिर पढ़ी जा सकती हैं। Unlock state browser localStorage save में रहती है।
+
+## Implementation status (current web prototype)
+- Implemented in current web build: text-led intro with skip/replay, lobby navigation, two Loadout tabs, available coin upgrades, graphics scale controls, named Guardian sector map, four persistent Data Log unlocks.
+- Partial/UI-only: Pilot and ship presentation reuses existing 3D scene; there are no dedicated 3D loadout turntables or equipable weapon/armor models.
+- Not implemented: cinematic rendered video, voice acting, real audio settings, Eclipse Pulse, laser-power upgrade, independent hull upgrade, fully animated unique Guardian models/arenas.
+- Validation performed: JavaScript module syntax check. Real browser, Android device, touch usability, and FPS/RAM profiling remain unverified.
