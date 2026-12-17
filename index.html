@@ -77,7 +77,7 @@ function updateHud(){$('lv').textContent=level;$('sc').textContent=Math.floor(sc
 function levelSelect(){let rows='';for(let i=1;i<=20;i++)rows+='<div class="row"><span>SECTOR '+String(i).padStart(2,'0')+(i%5===0?' • GUARDIAN':'')+'</span><button class="btn '+(i<=save.unlocked?'':'ghost')+'" style="min-width:82px;padding:7px" data-l="'+i+'" '+(i>save.unlocked?'disabled':'')+'>'+(i<=save.unlocked?'PLAY':'LOCKED')+'</button></div>';show('<div class="eyebrow">STAR MAP</div><h2>SELECT SECTOR</h2>'+rows+'<button class="btn secondary" id="back">BACK</button>');panel.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>startLevel(+b.dataset.l));$('back').onclick=menu}
 const upgrades=[['shield','Shield Core',80,'Extra starting protection'],['boost','Ion Boost',100,'Longer boost duration'],['magnet','Core Magnet',90,'Pull nearby energy cores']];
 function shop(){let rows=upgrades.map(([id,name,cost,desc])=>'<div class="row"><span><b>'+name+'</b><br><small>'+desc+' • '+save.upgrades[id]+'/3</small></span><button class="btn" data-buy="'+id+'" '+(save.upgrades[id]>=3||save.coins<cost*(save.upgrades[id]+1)?'disabled':'')+'>'+(save.upgrades[id]>=3?'MAX':'BUY '+cost*(save.upgrades[id]+1))+'</button></div>').join('');show('<div class="eyebrow">PILOT HANGAR</div><h2>UPGRADES</h2><p>Coins: '+save.coins+'</p>'+rows+'<button class="btn secondary" id="back">BACK</button>');panel.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{let id=b.dataset.buy,c=upgrades.find(x=>x[0]===id)[2]*(save.upgrades[id]+1);if(save.coins>=c&&save.upgrades[id]<3){save.coins-=c;save.upgrades[id]++;persist();shop()}});$('back').onclick=menu}
-function startLevel(n){clearWorld();level=n;score=0;runCoins=0;travel=0;lane=0;spawn=0;target=900+n*95;shield=save.upgrades.shield*.8;boost=0;boostCD=0;boss=n%5===0?{hp:100,max:100,clock:0,fire:0,mesh:bossMake()}:null;state='running';hide();touch.classList.remove('hidden');pauseBtn.classList.remove('hidden');bossUI.style.display=boss?'block':'none';updateHud();clock.getDelta()}
+function startLevel(n){clearWorld();if(planetGroup){scene.remove(planetGroup);planetGroup=null;planetPlayer=null}scene.background=new THREE.Color(0x030817);scene.fog=new THREE.FogExp2(0x080e2b,.012);camera.fov=65;camera.updateProjectionMatrix();level=n;score=0;runCoins=0;travel=0;lane=0;spawn=0;target=900+n*95;shield=save.upgrades.shield*.8;boost=0;boostCD=0;boss=n%5===0?{hp:100,max:100,clock:0,fire:0,mesh:bossMake()}:null;state='running';hide();touch.classList.remove('hidden');pauseBtn.classList.remove('hidden');bossUI.style.display=boss?'block':'none';updateHud();clock.getDelta()}
 function move(d){if(state==='running')lane=clamp(lane+d,-1,1)}
 function useBoost(){if(state==='running'&&boostCD<=0){boost=2.2+save.upgrades.boost*.7;boostCD=8-save.upgrades.boost*.8}}
 function fire(){if(state!=='running')return;for(const side of [-.22,.22]){let beam=mesh(new THREE.CylinderGeometry(.055,.055,1.4,8),mat(0x65f5ff,.25,.15,2.2),scene,ship.position.x+side,.12,1.9);beam.rotation.x=Math.PI/2;beam.userData={life:2.2};lasers.push(beam)}}
@@ -103,26 +103,26 @@ function update(dt){let speed=(23+level*.65)*(boost>0?1.3:1);travel+=speed*dt;sc
 $('left').onclick=()=>move(-1);$('right').onclick=()=>move(1);$('boost').onclick=useBoost;$('fire').onclick=fire;pauseBtn.onclick=pause;
 document.addEventListener('keydown',e=>{if(state==='planet'){if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','a','A','d','D','w','W','s','S'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')planetKeys.left=true;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')planetKeys.right=true;if(e.key==='ArrowUp'||e.key==='w'||e.key==='W')planetKeys.forward=true;if(e.key==='ArrowDown'||e.key==='s'||e.key==='S')planetKeys.back=true;if(e.key==='e'||e.key==='E')collectPlanetResource();if(e.key==='b'||e.key==='B')buildPlanetBase();return}if(['ArrowLeft','ArrowRight','a','A','d','D',' ','p','P','x','X'].includes(e.key))e.preventDefault();if(e.repeat)return;if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')move(-1);if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')move(1);if(e.key===' ')useBoost();if(e.key==='x'||e.key==='X')fire();if((e.key==='p'||e.key==='P')&&state==='running')pause()});
 
-let planetPlayer=null,planetKeys={},planetNodes=[],planetMinerals=0,planetBase=null,planetHud=null,planetBuilt=false;
+let planetGroup=null,planetPlayer=null,planetKeys={},planetNodes=[],planetMinerals=0,planetBase=null,planetHud=null,planetBuilt=false;
 function startPlanet(){
- clearWorld();state='planet';level=1;planetMinerals=0;planetBuilt=false;planetNodes=[];
+ clearWorld();if(planetGroup)scene.remove(planetGroup);planetGroup=new THREE.Group();scene.add(planetGroup);state='planet';level=1;planetMinerals=0;planetBuilt=false;planetNodes=[];
  overlay.classList.add('hidden');touch.classList.add('hidden');pauseBtn.classList.add('hidden');bossUI.style.display='none';
  scene.background=new THREE.Color(0x8ba5bd);scene.fog=new THREE.Fog(0x8ba5bd,.025,95);
  camera.fov=62;camera.updateProjectionMatrix();
- const ground=mesh(new THREE.PlaneGeometry(220,220,1,1),mat(0x66765b,.05,.95),scene,0,-1.5,-20);ground.rotation.x=-Math.PI/2;
- const horizon=new THREE.HemisphereLight(0xd9efff,0x34412d,2.3);scene.add(horizon);
- const sun=new THREE.DirectionalLight(0xffe6c2,2.4);sun.position.set(-20,35,15);scene.add(sun);
- const skyball=mesh(new THREE.SphereGeometry(7,20,16),mat(0x9b79c9,.1,.7,.35),scene,25,24,-75);
- for(let i=0;i<65;i++){let x=(Math.random()-.5)*95,z=-Math.random()*115-5;let rock=mesh(new THREE.DodecahedronGeometry(1+Math.random()*2,0),mat(i%3?0x58685b:0x7d6b69,.05,.95),scene,x,-.3,z);rock.scale.y=.45+Math.random()*.8}
- for(let i=0;i<24;i++){let x=(Math.random()-.5)*75,z=-8-Math.random()*95;let trunk=mesh(new THREE.CylinderGeometry(.18,.35,2.2,7),mat(0x514b63,.05,.9),scene,x,-.35,z);let crown=mesh(new THREE.ConeGeometry(1.35,3.1,7),mat(0x547d78,.05,.8,.1),scene,x,.95,z);crown.rotation.z=(Math.random()-.5)*.3}
- planetPlayer=makePilot(scene);planetPlayer.position.set(0,-.85,3);planetPlayer.rotation.y=Math.PI;
- for(let i=0;i<22;i++){let x=(Math.random()-.5)*60,z=-7-Math.random()*85;let node=mesh(new THREE.OctahedronGeometry(.42+Math.random()*.25,1),mat(0x4af0df,.35,.2,1.2),scene,x,-.15,z);node.userData.resource=true;planetNodes.push(node)}
+ const ground=mesh(new THREE.PlaneGeometry(220,220,1,1),mat(0x66765b,.05,.95),planetGroup,0,-1.5,-20);ground.rotation.x=-Math.PI/2;
+ const horizon=new THREE.HemisphereLight(0xd9efff,0x34412d,2.3);planetGroup.add(horizon);
+ const sun=new THREE.DirectionalLight(0xffe6c2,2.4);sun.position.set(-20,35,15);planetGroup.add(sun);
+ const skyball=mesh(new THREE.SphereGeometry(7,20,16),mat(0x9b79c9,.1,.7,.35),planetGroup,25,24,-75);
+ for(let i=0;i<65;i++){let x=(Math.random()-.5)*95,z=-Math.random()*115-5;let rock=mesh(new THREE.DodecahedronGeometry(1+Math.random()*2,0),mat(i%3?0x58685b:0x7d6b69,.05,.95),planetGroup,x,-.3,z);rock.scale.y=.45+Math.random()*.8}
+ for(let i=0;i<24;i++){let x=(Math.random()-.5)*75,z=-8-Math.random()*95;let trunk=mesh(new THREE.CylinderGeometry(.18,.35,2.2,7),mat(0x514b63,.05,.9),planetGroup,x,-.35,z);let crown=mesh(new THREE.ConeGeometry(1.35,3.1,7),mat(0x547d78,.05,.8,.1),planetGroup,x,.95,z);crown.rotation.z=(Math.random()-.5)*.3}
+ planetPlayer=makePilot(planetGroup);planetPlayer.position.set(0,-.85,3);planetPlayer.rotation.y=Math.PI;
+ for(let i=0;i<22;i++){let x=(Math.random()-.5)*60,z=-7-Math.random()*85;let node=mesh(new THREE.OctahedronGeometry(.42+Math.random()*.25,1),mat(0x4af0df,.35,.2,1.2),planetGroup,x,-.15,z);node.userData.resource=true;planetNodes.push(node)}
  camera.position.set(0,5,11);camera.lookAt(0,0,-5);
  if(planetHud)planetHud.remove();
  planetHud=document.createElement('div');planetHud.id='planetHud';planetHud.style.cssText='position:fixed;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;flex-wrap:wrap;z-index:5';
  planetHud.innerHTML='<div class="chip" id="planetCount">MINERALS 0 / 30</div><button class="btn" id="collectPlanet" style="min-width:90px">COLLECT</button><button class="btn secondary" id="buildPlanet" style="min-width:90px">BUILD BASE</button><button class="btn ghost" id="exitPlanet" style="min-width:75px">EXIT</button>';
  document.body.appendChild(planetHud);
- $('collectPlanet').onclick=collectPlanetResource;$('buildPlanet').onclick=buildPlanetBase;$('exitPlanet').onclick=()=>{planetHud.remove();planetHud=null;scene.background=new THREE.Color(0x030817);scene.fog=new THREE.FogExp2(0x080e2b,.012);menu()};
+ $('collectPlanet').onclick=collectPlanetResource;$('buildPlanet').onclick=buildPlanetBase;$('exitPlanet').onclick=()=>{planetHud.remove();planetHud=null;if(planetGroup)scene.remove(planetGroup);planetGroup=null;planetPlayer=null;scene.background=new THREE.Color(0x030817);scene.fog=new THREE.FogExp2(0x080e2b,.012);menu()};
  $('planetCount').textContent='MINERALS 0 / 30';
 }
 function collectPlanetResource(){
