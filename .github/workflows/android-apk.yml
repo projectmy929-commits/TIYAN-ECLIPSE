@@ -3,7 +3,7 @@ name: Build TIYAN ECLIPSE Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, fix/android-project-config]
     paths:
       - "godot/**"
       - ".github/workflows/android-apk.yml"
