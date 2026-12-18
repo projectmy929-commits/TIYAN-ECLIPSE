@@ -212,7 +212,8 @@ function startPlanet(){
   world.rotation.z=(i-1)*.12;
  });
  const rift=new THREE.Group();planetIncursionSky.add(rift);rift.position.set(0,18,-2);
- const beam=mesh(new THREE.CylinderGeometry(.28,.9,24,20),new THREE.MeshBasicMaterial({color:0x7ceeff,transparent:true,opacity:.72,depthWrite:false}),rift,0,0,0);\n const core=mesh(new THREE.SphereGeometry(4.1,24,18),new THREE.MeshBasicMaterial({color:0xffffff}),rift);
+ const beam=mesh(new THREE.CylinderGeometry(.28,.9,24,20),new THREE.MeshBasicMaterial({color:0x7ceeff,transparent:true,opacity:.72,depthWrite:false}),rift,0,0,0);
+ const core=mesh(new THREE.SphereGeometry(4.1,24,18),new THREE.MeshBasicMaterial({color:0xffffff}),rift);
  const riftGlow=mesh(new THREE.SphereGeometry(8.5,24,18),new THREE.MeshBasicMaterial({color:0x56dfff,transparent:true,opacity:.34,side:THREE.BackSide}),rift);
  for(let i=0;i<3;i++){const arc=mesh(new THREE.TorusGeometry(8+i*2,.22,8,90),new THREE.MeshBasicMaterial({color:[0x6eeaff,0xb18cff,0xff9bca][i],transparent:true,opacity:.95}),rift);arc.rotation.set(.7+i*.45,.3+i*.7,.4+i*.3)}
  const sparkMat=new THREE.PointsMaterial({color:0xc8f5ff,size:.55,transparent:true,opacity:.9});
