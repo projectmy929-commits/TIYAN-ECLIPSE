@@ -1,16 +1,22 @@
-name: Guardian and JavaScript tests
+name: TIYAN ECLIPSE JavaScript tests
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   test:
+    name: Node.js regression tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Run Guardian state-machine tests
-        run: node --test tests/guardianStateMachine.test.mjs
+      - name: Run all JavaScript tests
+        run: node --test tests/*.test.mjs
