@@ -3,7 +3,7 @@ name: Build TIYAN ECLIPSE Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, fix/android-project-config]
     paths:
       - "godot/**"
       - ".github/workflows/android-apk.yml"
@@ -45,6 +45,7 @@ jobs:
         run: |
           mkdir -p "$HOME/.config/godot" "$HOME/.android"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          cp "$HOME/.android/debug.keystore" "$RUNNER_TEMP/debug.keystore"
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
           [resource]
@@ -59,9 +60,17 @@ jobs:
         run: godot --headless --editor --path godot --quit
 
       - name: Export Android debug APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
+          echo "Android SDK build-tools:"
+          test -x "$ANDROID_HOME/build-tools/34.0.0/aapt"
+          echo "Godot Android export templates:"
+          ls -la "$HOME/.local/share/godot/export_templates/4.3.stable"
           mkdir -p build
-          godot --headless --path godot --export-debug "Android" build/TIYAN-ECLIPSE-debug.apk
+          godot --headless --verbose --path godot --export-debug "Android" build/TIYAN-ECLIPSE-debug.apk
           test -s build/TIYAN-ECLIPSE-debug.apk
 
       - name: Upload APK
