@@ -20,9 +20,9 @@ renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.008, 0.016, 0.055, 1)
 
 [input]
-move_left={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":65),Object(InputEventKey,"physical_keycode":LEFT)]}
-move_right={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":68),Object(InputEventKey,"physical_keycode":RIGHT)]}
-move_up={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":87),Object(InputEventKey,"physical_keycode":UP)]}
-move_down={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":83),Object(InputEventKey,"physical_keycode":DOWN)]}
+move_left={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":65)]}
+move_right={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":68)]}
+move_up={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":87)]}
+move_down={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":83)]}
 fire={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":32)]}
-boost={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":SHIFT)]}
+boost={"deadzone":0.5,"events":[]}
