@@ -59,7 +59,15 @@ jobs:
         run: godot --headless --editor --path godot --quit
 
       - name: Export Android debug APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
+          echo "Android SDK build-tools:"
+          test -x "$ANDROID_HOME/build-tools/34.0.0/aapt"
+          echo "Godot Android export templates:"
+          ls -la "$HOME/.local/share/godot/export_templates/4.3.stable"
           mkdir -p build
           godot --headless --verbose --path godot --export-debug "Android" build/TIYAN-ECLIPSE-debug.apk
           test -s build/TIYAN-ECLIPSE-debug.apk
