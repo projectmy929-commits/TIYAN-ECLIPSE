@@ -41,6 +41,13 @@ https://projectmy929-commits.github.io/TIYAN-ECLIPSE/
 ## Native Android game project (Godot)
 A separate Godot 4 project is now available in the `godot/` folder. Open that folder in Godot Editor to run the first native 3D prototype. See `godot/README_ANDROID.md` for setup and Android export notes. This is an early playable-slice foundation, not a finished APK; Android export and device testing are still pending.
 
+## Player feedback and bug reports
+
+- [Submit player feedback](../../issues/new?template=feedback.yml)
+- [Report a reproducible bug](../../issues/new?template=bug_report.yml)
+
+Please do not include passwords, API keys, phone numbers or other sensitive personal information in reports.
+
 ## Free QA and testing
 - [90-point manual testing checklist](docs/MANUAL_TEST_CHECKLIST.md)
 - [Manual test report template](docs/TEST_REPORT_TEMPLATE.md)
