@@ -20,3 +20,10 @@ test('Campaign retains four Guardian checkpoints in the Guardian module', () => 
     assert.match(guardianModule, new RegExp('(?:^|\\n)\\s*' + sector + '\\s*:\\s*\\{'));
   }
 });
+
+test('Pilot reference is initialized before the animation loop can use it', () => {
+  assert.match(html, /g\\.userData\\.pilot=p/);
+  assert.match(html, /ship=makeShip\\(\\);pilot=ship\\.userData\\.pilot\\|\\|null;clock=new THREE\\.Clock\\(\\)/);
+  assert.match(html, /if\\(pilot\\)pilot\\.rotation\\.z=/);
+  assert.doesNotMatch(html, /init3D\\(\\);pilot=ship\\.children\\.find/);
+});
