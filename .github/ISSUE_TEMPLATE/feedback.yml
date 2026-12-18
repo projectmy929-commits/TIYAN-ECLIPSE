@@ -1,0 +1,48 @@
+name: Player feedback
+description: Share gameplay feedback, suggestions, or your experience with TIYAN-ECLIPSE.
+title: "[Feedback]: "
+labels: []
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Feedback category
+      options:
+        - Gameplay
+        - Controls
+        - Difficulty and balance
+        - Visuals and performance
+        - Mobile compatibility
+        - New feature suggestion
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: What happened?
+      description: Describe your experience or suggestion. Do not include passwords, phone numbers, or other private information.
+      placeholder: Tell us what worked well or what should improve.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser (optional)
+      placeholder: e.g. Android phone, Chrome
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce (if applicable)
+      placeholder: "1. Open the game\n2. Select a mode\n3. Describe what happened"
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I have not included passwords, private keys, or sensitive personal information.
+          required: true
