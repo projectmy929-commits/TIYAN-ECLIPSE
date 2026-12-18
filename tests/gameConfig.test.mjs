@@ -7,12 +7,12 @@ const guardianModule = await readFile(new URL('../guardianStateMachine.js', impo
 
 test('Hangar exposes all four documented upgrade types', () => {
   for (const id of ['shield', 'boost', 'magnet', 'laser']) {
-    assert.match(html, new RegExp("\\['" + id + "'"), 'Missing shop upgrade: ' + id);
+    assert.ok(html.includes("['" + id + "'"), 'Missing shop upgrade: ' + id);
   }
 });
 
 test('Laser upgrade level contributes to projectile damage', () => {
-  assert.match(html, /beam\.userData\.damage\s*=\s*9\s*\+\s*save\.upgrades\.laser\s*\*\s*4/);
+  assert.ok(html.includes('beam.userData.damage=9+save.upgrades.laser*4'));
 });
 
 test('Campaign retains four Guardian checkpoints in the Guardian module', () => {
@@ -22,8 +22,8 @@ test('Campaign retains four Guardian checkpoints in the Guardian module', () => 
 });
 
 test('Pilot reference is initialized before the animation loop can use it', () => {
-  assert.match(html, /g\\.userData\\.pilot=p/);
-  assert.match(html, /ship=makeShip\\(\\);pilot=ship\\.userData\\.pilot\\|\\|null;clock=new THREE\\.Clock\\(\\)/);
-  assert.match(html, /if\\(pilot\\)pilot\\.rotation\\.z=/);
-  assert.doesNotMatch(html, /init3D\\(\\);pilot=ship\\.children\\.find/);
+  assert.ok(html.includes('g.userData.pilot=p'));
+  assert.ok(html.includes('ship=makeShip();pilot=ship.userData.pilot||null;clock=new THREE.Clock()'));
+  assert.ok(html.includes('if(pilot)pilot.rotation.z='));
+  assert.ok(!html.includes('init3D();pilot=ship.children.find'));
 });
