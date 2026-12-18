@@ -81,6 +81,8 @@ func _build_player() -> void:
 	player = PLAYER_SCRIPT.new()
 	player.position = Vector3(0, 0, 8)
 	player.laser_fired.connect(_on_player_laser_fired)
+	player.fire_interval = maxf(0.12, 0.28 - float(maxi(0, laser_level - 1)) * 0.035)
+	player.move_speed = 10.0 + float(maxi(0, boost_level - 1)) * 1.2
 	add_child(player)
 
 func _build_camera() -> void:
@@ -443,9 +445,13 @@ func _show_end_button(caption: String) -> void:
 
 func _save_game() -> void:
 	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)
 	cfg.set_value("pilot", "credits", credits)
 	cfg.set_value("pilot", "minerals", minerals)
 	cfg.set_value("pilot", "best_sector", maxi(int(cfg.get_value("pilot", "best_sector", 1)), sector))
+	cfg.set_value("pilot", "world_distance", world_distance)
+	cfg.set_value("pilot", "health", health)
+	cfg.set_value("pilot", "boss_count", boss_count)
 	cfg.set_value("pilot", "max_health", max_health)
 	cfg.set_value("pilot", "laser_level", laser_level)
 	cfg.set_value("pilot", "boost_level", boost_level)
@@ -460,7 +466,10 @@ func _load_save() -> void:
 		health = max_health
 		laser_level = int(cfg.get_value("pilot", "laser_level", 1))
 		boost_level = int(cfg.get_value("pilot", "boost_level", 1))
-		boss_count = 0
+		world_distance = maxf(0.0, float(cfg.get_value("pilot", "world_distance", 0.0)))
+		sector = clampi(int(world_distance / SECTOR_LENGTH) + 1, 1, CAMPAIGN_SECTORS)
+		health = clampi(int(cfg.get_value("pilot", "health", max_health)), 1, max_health)
+		boss_count = clampi(int(cfg.get_value("pilot", "boss_count", 0)), 0, 4)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED:
