@@ -22,20 +22,21 @@
 <div id="touch" class="hidden"><div class="pad"><button class="touchBtn" id="left">‹</button><button class="touchBtn" id="right">›</button></div><div class="pad"><button class="touchBtn" id="fire">✦ FIRE</button><button class="touchBtn" id="boost">⚡ BOOST</button></div></div>
 <div id="overlay" class="panelWrap"><main class="panel" id="panel"></main></div>
 <script>
-window.addEventListener('error', function(event) {
- const message = event.message || 'Unknown startup error';
+function showRuntimeError(title, message) {
+ if (document.getElementById('runtime-error-overlay')) return;
  const panel = document.createElement('div');
+ panel.id = 'runtime-error-overlay';
  panel.style.cssText = 'position:fixed;z-index:99999;inset:0;background:#050817;color:#fff;display:grid;place-items:center;padding:24px;font:15px system-ui;text-align:center';
- panel.innerHTML = '<div><h2>TIYAN ECLIPSE could not start</h2><p style="color:#b9c8e8"></p><button style="padding:12px 20px;border-radius:10px" onclick="location.reload()">RELOAD</button></div>';
+ panel.innerHTML = '<div><h2></h2><p style="color:#b9c8e8"></p><button style="padding:12px 20px;border-radius:10px" onclick="location.reload()">RELOAD</button></div>';
+ panel.querySelector('h2').textContent = title;
  panel.querySelector('p').textContent = message;
  document.body.appendChild(panel);
+}
+window.addEventListener('error', function(event) {
+ showRuntimeError('TIYAN ECLIPSE could not start', event.message || 'Unknown startup error');
 });
 window.addEventListener('unhandledrejection', function(event) {
- const panel = document.createElement('div');
- panel.style.cssText = 'position:fixed;z-index:99999;inset:0;background:#050817;color:#fff;display:grid;place-items:center;padding:24px;font:15px system-ui;text-align:center';
- panel.innerHTML = '<div><h2>TIYAN ECLIPSE startup error</h2><p style="color:#b9c8e8"></p><button style="padding:12px 20px;border-radius:10px" onclick="location.reload()">RELOAD</button></div>';
- panel.querySelector('p').textContent = String(event.reason?.message || event.reason || 'Startup error');
- document.body.appendChild(panel);
+ showRuntimeError('TIYAN ECLIPSE startup error', String(event.reason?.message || event.reason || 'Startup error'));
 });
 </script>
 <script type="module">
@@ -88,7 +89,7 @@ function makeShip(){
   mesh(new THREE.CylinderGeometry(.11,.17,.45,12),cyan,g,s*.37,-.16,.82).rotation.x=Math.PI/2;
  }
  let cockpit=mesh(new THREE.SphereGeometry(.43,18,14),glass,g,0,.15,.22);cockpit.scale.set(.8,.65,1.15);
- let p=makePilot(g);p.position.set(0,.38,.18);
+ let p=makePilot(g);g.userData.pilot=p;p.position.set(0,.38,.18);
  g.position.set(0,-.45,3.2);scene.add(g);return g;
 }
 function addStars(){let geo=new THREE.BufferGeometry(),pos=[];for(let i=0;i<900;i++)pos.push((Math.random()-.5)*100,(Math.random()-.5)*65,-Math.random()*160);geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));let pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xc8e5ff,size:.13,transparent:true,opacity:.85}));scene.add(pts);stars.push(pts)}
@@ -102,7 +103,7 @@ function init3D(){
  let floor=mesh(new THREE.PlaneGeometry(17,180),mat(0x0b1531,.45,.55),scene,0,-2,-65);floor.rotation.x=-Math.PI/2;
  for(let x of [-5.5,0,5.5]){let line=mesh(new THREE.BoxGeometry(.045,.025,180),mat(0x2b72bd,.5,.3,.9),scene,x,-1.96,-65)}
  for(let z=4;z>-150;z-=8){let line=mesh(new THREE.BoxGeometry(16,.025,.035),mat(0x25417b,.5,.3,.55),scene,0,-1.95,z);road.push(line)}
- ship=makeShip();clock=new THREE.Clock();window.addEventListener('resize',resize);animate();
+ ship=makeShip();pilot=ship.userData.pilot||null;clock=new THREE.Clock();window.addEventListener('resize',resize);animate();
 }
 function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
 function makeRock(){let group=new THREE.Group(),rock=mesh(new THREE.IcosahedronGeometry(.65+Math.random()*.35,1),mat(0x56627d,.65,.7),group);rock.scale.set(.8+Math.random()*.7,.7+Math.random(),.8+Math.random()*.5);let glow=mesh(new THREE.IcosahedronGeometry(.12,1),mat(0xff4c81,.2,.2,1.2),group,0,.35,0);group.userData.spin=(Math.random()-.5)*1.7;return group}
@@ -167,7 +168,7 @@ function burst(pos,color){for(let i=0;i<12;i++){let p=particlePool.find(x=>!x.us
 function collect(o){let k=o.userData.kind;if(k==='core'){runCoins+=5;score+=40;pilotSay('एक और काम का माल हाथ लग गया!')}else if(k==='coin'){runCoins+=10;score+=20;pilotSay('एक और काम का माल हाथ लग गया!')}else if(k==='shield'){shield=Math.max(shield,4);pilotSay('शील्ड ऑनलाइन—अब संभलकर!')}burst(o.position, k==='coin'?0xffd76b:0x55efff)}
 function finishRun(won){state=won?'complete':'over';save.coins+=runCoins;save.best=Math.max(save.best,Math.floor(score));if(won)save.unlocked=Math.max(save.unlocked,Math.min(20,level+1));persist();touch.classList.add('hidden');pauseBtn.classList.add('hidden');bossUI.style.display='none';$('bossName').style.display='none';$('bossLine').style.display='none';if(won){let bonus=50+level*10;save.coins+=bonus;persist();show('<div class="eyebrow">SECTOR CLEARED</div><h2>GUARDIAN DEFEATED!</h2><p>Sector '+level+' secured. Reward bonus: '+bonus+' coins.</p><div class="grid"><div class="stat"><b>'+Math.floor(score)+'</b><small>SCORE</small></div><div class="stat"><b>'+save.coins+'</b><small>TOTAL COINS</small></div></div><button class="btn" id="next">'+(level===20?'FINISH CAMPAIGN':'NEXT SECTOR ▶')+'</button><button class="btn secondary" id="home">MAIN MENU</button>');$('next').onclick=()=>level===20?menu():startLevel(level+1);$('home').onclick=menu}else show('<div class="eyebrow">SHIP SIGNAL LOST</div><h2>MISSION FAILED</h2><p>Distance '+Math.floor(travel)+' • Sector '+level+'</p><div class="grid"><div class="stat"><b>'+Math.floor(score)+'</b><small>SCORE</small></div><div class="stat"><b>'+runCoins+'</b><small>COINS EARNED</small></div></div><button class="btn" id="retry">RETRY</button><button class="btn secondary" id="home">MAIN MENU</button>');if(!won){$('retry').onclick=()=>startLevel(level);$('home').onclick=menu}updateHud()}
 function hit(){if(shield>0){shield=0;burst(ship.position,0x52eaff);pilotSay('शील्ड डाउन है, बच के रहना!');return}finishRun(false)}
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(state==='running')update(dt);else if(state==='planet')updatePlanet(dt);if(ship&&state!=='planet'){ship.position.x+=(lane*3.4-ship.position.x)*Math.min(1,dt*7);ship.rotation.z+=( -lane*.12-ship.rotation.z)*Math.min(1,dt*5);pilot.rotation.z=Math.sin(performance.now()*.004)*.035;camera.position.x+=(ship.position.x*.18-camera.position.x)*dt*2;camera.lookAt(ship.position.x*.12,0,-8)}renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(state==='running')update(dt);else if(state==='planet')updatePlanet(dt);if(ship&&state!=='planet'){ship.position.x+=(lane*3.4-ship.position.x)*Math.min(1,dt*7);ship.rotation.z+=( -lane*.12-ship.rotation.z)*Math.min(1,dt*5);if(pilot)pilot.rotation.z=Math.sin(performance.now()*.004)*.035;camera.position.x+=(ship.position.x*.18-camera.position.x)*dt*2;camera.lookAt(ship.position.x*.12,0,-8)}renderer.render(scene,camera)}
 function guardianAttack(pattern){if(!boss)return;const lanes=[-1,0,1];if(pattern==='volley'){lanes.forEach(l=>spawnObj('orb',l))}else if(pattern==='ring'){lanes.forEach((l,i)=>{if(i!==1)spawnObj('rock',l)});spawnObj('orb',0)}else if(pattern==='target'){const targetLane=clamp(Math.round(ship.position.x/3.4),-1,1);spawnObj('orb',targetLane)}else{lanes.forEach(l=>spawnObj('orb',l));spawnObj('rock',Math.floor(Math.random()*3)-1)}}
 function update(dt){let speed=(23+level*.65)*(boost>0?1.3:1);travel+=speed*dt;score+=dt*60*(boost>0?1.4:1);shield=Math.max(0,shield-dt);boost=Math.max(0,boost-dt);boostCD=Math.max(0,boostCD-dt);spawn+=dt*60;
  road.forEach(r=>{r.position.z+=speed*dt;if(r.position.z>8)r.position.z-=176});
@@ -240,5 +241,5 @@ function updatePlanet(dt){
 
 document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')planetKeys.left=false;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')planetKeys.right=false;if(e.key==='ArrowUp'||e.key==='w'||e.key==='W')planetKeys.forward=false;if(e.key==='ArrowDown'||e.key==='s'||e.key==='S')planetKeys.back=false});
 let sx=null;canvas.addEventListener('pointerdown',e=>sx=e.clientX);canvas.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>25)move(e.clientX<sx?-1:1);sx=null});document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='running')pause()});
-init3D();pilot=ship.children.find(x=>x.type==='Group');menu();
+init3D();menu();
 </script></body></html>
